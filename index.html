@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f8f2ed">
-  <meta name="description" content="FASHIONISTA STUDIO — Designed to Express You. Discover designer suits, frocks, girlswear, occasion wear and custom stitching.">
+  <meta name="description" content="FASHIONISTA STUDIO — Designed to Express You. Custom designer suits, frocks, gowns, party wear and stitched outfits for girls.">
+  <meta property="og:title" content="FASHIONISTA STUDIO | Designed to Express You">
+  <meta property="og:description" content="Designer suits, frocks, gowns and custom girlswear stitching.">
+  <meta property="og:type" content="website">
   <title>FASHIONISTA STUDIO | Designed to Express You</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,19 +15,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="announcement">A little detail. A lot of personality. <span>Made for your moments.</span></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Fashionista Studio home">
       <span class="brand-mark">S</span>
       <span class="brand-name">FASHIONISTA <b>STUDIO</b><small>DESIGNED TO EXPRESS YOU</small></span>
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="main-nav" aria-label="Main navigation">
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
       <a href="#home">Home</a><a href="#style-catalog">Collections</a><a href="#custom">Custom Stitching</a><a href="#story">Our Studio</a><a class="nav-cta" href="#contact">Enquire Now</a>
     </nav>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="hero" id="home">
       <div class="hero-copy">
         <p class="eyebrow">STYLE THAT FEELS LIKE YOU</p>
@@ -34,7 +38,7 @@
         <div class="hero-note"><span class="note-line"></span><span>DESIGNED WITH CARE · MADE FOR YOU</span></div>
       </div>
       <div class="hero-visual">
-        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85" alt="Elegant contemporary fashion editorial">
+        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85" fetchpriority="high" alt="Elegant contemporary fashion editorial">
         <div class="hero-stamp"><span>F</span><small>YOUR STYLE<br>YOUR STORY</small></div>
         <p class="image-caption">The art of dressing beautifully.</p>
       </div>
@@ -51,8 +55,8 @@
       <div class="section-heading"><div><p class="eyebrow">FIND YOUR LOOK</p><h2>Made for <em>every occasion.</em></h2></div><p>Explore pieces created to make every entrance feel effortless.</p></div>
       <div class="collection-grid">
         <article class="collection-card card-tall"><img src="https://images.cbazaar.com/images/blue-embroidered-straight-pant-suit-slscc5302n-u.jpg" alt="Model wearing a blue embroidered Indian straight pant suit"><div class="card-overlay"><span>01 / COLLECTION</span><h3>Designer Suits</h3><a href="#contact">Enquire about this style ↗</a></div></article>
-        <article class="collection-card"><img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85" alt="Beautiful occasion frock"><div class="card-overlay"><span>02 / COLLECTION</span><h3>Designer Frocks</h3><a href="#contact">Enquire about this style ↗</a></div></article>
-        <article class="collection-card"><img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=85" alt="Statement party wear outfit"><div class="card-overlay"><span>03 / COLLECTION</span><h3>Party & Occasion Wear</h3><a href="#contact">Enquire about this style ↗</a></div></article>
+        <article class="collection-card"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85" alt="Beautiful occasion frock"><div class="card-overlay"><span>02 / COLLECTION</span><h3>Designer Frocks</h3><a href="#contact">Enquire about this style ↗</a></div></article>
+        <article class="collection-card"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=85" alt="Statement party wear outfit"><div class="card-overlay"><span>03 / COLLECTION</span><h3>Party & Occasion Wear</h3><a href="#contact">Enquire about this style ↗</a></div></article>
       </div>
     </section>
 
@@ -97,7 +101,7 @@
     </section>
 
     <section class="custom-section" id="custom">
-      <div class="custom-image"><img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1100&q=85" alt="Fashion design and tailoring details"></div>
+      <div class="custom-image"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1100&q=85" alt="Fashion design and tailoring details"></div>
       <div class="custom-copy"><p class="eyebrow">MADE AROUND YOU</p><h2>Your vision.<br><em>Our craftsmanship.</em></h2><p>Have a design in mind? Let’s bring it to life with custom stitching shaped around your taste, comfort and occasion.</p><ul><li>Personalised design discussion</li><li>Thoughtful fit and finishing</li><li>Details chosen by you</li></ul><a class="button button-dark" href="#contact">Start Your Custom Design</a></div>
     </section>
 
@@ -109,10 +113,10 @@
     <section class="gallery-section">
       <div class="gallery-title"><p class="eyebrow">A LITTLE STYLE INSPIRATION</p><h2>Details that <em>make it yours.</em></h2></div>
       <div class="gallery">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Fashion styling inspiration">
-        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85" alt="Curated fashion wardrobe">
-        <img src="https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=700&q=85" alt="Elegant fashion look">
-        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=85" alt="Contemporary fashion portrait">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Fashion styling inspiration">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85" alt="Curated fashion wardrobe">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=700&q=85" alt="Elegant fashion look">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=85" alt="Contemporary fashion portrait">
       </div>
     </section>
 
@@ -123,7 +127,7 @@
         <label for="customer-phone">Phone number</label><input id="customer-phone" name="phone" type="tel" placeholder="Enter your phone number" required>
         <label for="interest">What are you looking for?</label><select id="interest" name="interest" required><option value="">Choose an option</option><option>Designer Frocks &amp; Gowns</option><option>Designer Suits</option><option>Girlswear &amp; Kids Custom Stitching</option><option>Party & Occasion Wear</option><option>Custom Stitching</option><option>Other Enquiry</option></select>
         <label for="message">Tell us a little more</label><textarea id="message" name="message" rows="4" placeholder="Your design idea, occasion or questions..."></textarea>
-        <button class="button button-dark" type="submit">Send Enquiry <span>↗</span></button><p class="form-note" id="form-note">Your enquiry will open in WhatsApp when the studio contact number is added.</p>
+        <button class="button button-dark" type="submit">Send Enquiry <span>↗</span></button><p class="form-note" id="form-note">The WhatsApp enquiry connection is not active yet. Please check back after the studio contact details are added.</p>
       </form>
     </section>
   </main>
