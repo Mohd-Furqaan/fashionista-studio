@@ -61,7 +61,10 @@ if (enquiryForm) {
 
     const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
     const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    if (!whatsappWindow && formNote) formNote.textContent = "Your browser blocked the WhatsApp window. Please allow pop-ups and try again.";
-    if (formNote) formNote.textContent = "Your WhatsApp enquiry is ready to send.";
+    if (formNote) {
+      formNote.textContent = whatsappWindow
+        ? "WhatsApp opened with your enquiry. Please review it and press Send."
+        : "Your browser may have blocked WhatsApp. Please allow pop-ups and try again.";
+    }
   });
 }
