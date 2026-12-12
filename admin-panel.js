@@ -18,7 +18,7 @@ payments:{title:"Payments",table:"payments",desc:"Record advances and balance pa
 expenses:{title:"Expenses",table:"expenses",desc:"Track studio expenses such as fabric purchases, supplies, rent, utilities and delivery.",fields:[["expense_date","Date","date",true],["category","Category","select",true,["Fabric","Supplies","Rent","Electricity","Maintenance","Delivery","Marketing","Other"]],["description","Description","text",true],["amount","Amount (₹)","number",true],["payment_method","Payment method","select",true,["Cash","UPI","Bank transfer","Card","Other"]]],cols:["expense_date","category","description","amount","payment_method"]},
 settings:{title:"Studio settings",table:"business_settings",desc:"Save studio contact details and working information for future website integration.",fields:[["setting_key","Setting name (key)","text",true],["setting_value","Value (JSON)","textarea",true]],cols:["setting_key","setting_value","updated_at"],hint:"Example: key = contact; value = { \"phone\": \"+91...\", \"whatsapp\": \"+91...\", \"address\": \"Hyderabad\", \"hours\": \"Mon-Sat 10am-7pm\" }"}
 };
-let active="overview", cache={};
+let active="overview", cache={}, editing={};
 function toast(message){const el=$("admin-toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function valFor(key,v){if(v===null||v===undefined)return "—";if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return JSON.stringify(v);return String(v)}
 function displayTime(v){if(!v)return "—";const d=new Date(v);return isNaN(d) ? esc(v) : d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
@@ -43,11 +43,28 @@ async function loadModule(key){const m=modules[key];const sortColumn = key==="se
 }
 function paintRows(key){const m=modules[key],rows=cache[key]||[],q=($(""+key+"-search").value||"").toLowerCase();const filtered=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
  $(""+key+"-count").textContent=filtered.length+" record(s) shown · latest 100";
- $(""+key+"-rows").innerHTML=filtered.length?filtered.map(r=>'<tr>'+m.cols.map(c=>'<td>'+esc(c==="created_at"||c.endsWith("_at")||c.endsWith("_date")||c==="due_date"||c==="trial_date"?displayTime(r[c]):valFor(c,r[c]))+'</td>').join("")+'<td class="actions"><button class="action-btn" data-delete="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Delete</button></td></tr>').join(""):'<tr><td colspan="'+(m.cols.length+1)+'" class="module-empty">No records yet. Use the form to add the first one.</td></tr>';
+ $(""+key+"-rows").innerHTML=filtered.length?filtered.map(r=>'<tr>'+m.cols.map(c=>'<td>'+esc(c==="created_at"||c.endsWith("_at")||c.endsWith("_date")||c==="due_date"||c==="trial_date"?displayTime(r[c]):valFor(c,r[c]))+'</td>').join("")+'<td class="actions"><button class="action-btn" data-edit="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Edit</button><button class="action-btn" data-delete="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Delete</button></td></tr>').join(""):'<tr><td colspan="'+(m.cols.length+1)+'" class="module-empty">No records yet. Use the form to add the first one.</td></tr>';
  $(""+key+"-rows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.module,b.dataset.delete)));
+ $(""+key+"-rows").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>startEdit(b.dataset.module,b.dataset.edit)));
+}
+function startEdit(key,id){
+ const m=modules[key],row=(cache[key]||[]).find(r=>String(key==="settings"?r.setting_key:r.id)===String(id));
+ if(!row)return;
+ const form=$(key+"-form");editing[key]=id;
+ for(const f of m.fields){const el=form.elements.namedItem(f[0]);if(!el)continue;let value=row[f[0]];
+ if(value===null||value===undefined)value="";
+ if(f[0]==="measurements"||f[0]==="setting_value")value=typeof value==="object"?JSON.stringify(value,null,2):value;
+ if(f[2]==="datetime-local"&&value){const d=new Date(value);value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+ if(f[2]==="date"&&value)value=String(value).slice(0,10);
+ el.value=String(value);
+ }
+ form.querySelector("h3").textContent="Edit record";
+ form.querySelector('[type="submit"]').textContent="Update record";
+ message(key,"Editing selected record.","success");
+ form.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.currentTarget,fd=new FormData(form),record={};
- for(const f of m.fields){const k=f[0],type=f[2],v=fd.get(k);if(v===null||v==="")continue;
+ for(const f of m.fields){const k=f[0],type=f[2],v=fd.get(k);if(v===null||v===""){if(editing[key])record[k]=null;continue}
  if(type==="number")record[k]=Number(v);
  else if(type==="select"&&(v==="true"||v==="false"))record[k]=v==="true";
  else if(k==="measurements"||k==="setting_value"){try{record[k]=JSON.parse(v)}catch{message(key,"Enter valid JSON in the "+k+" field.","error");return}}
@@ -55,9 +72,11 @@ async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.
  else record[k]=v;
  }
  if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
- const {error}=await db().from(m.table).insert(record);
- if(error){message(key,error.message,"error");return}
- form.reset();message(key,"Saved successfully.","success");toast("Record saved");await loadModule(key);
+ const wasEditing=!!editing[key],col=key==="settings"?"setting_key":"id";
+ const result=wasEditing?await db().from(m.table).update(record).eq(col,editing[key]):await db().from(m.table).insert(record);
+ if(result.error){message(key,result.error.message,"error");return}
+ editing[key]=null;form.reset();form.querySelector("h3").textContent="Add new record";form.querySelector('[type="submit"]').textContent="Save record";
+ message(key,wasEditing?"Updated successfully.":"Saved successfully.","success");toast(wasEditing?"Record updated":"Record saved");await loadModule(key);
 }
 function message(key,text,kind){const el=$(""+key+"-form-message");el.className=kind==="error"?"module-error":"module-success";el.textContent=text}
 async function deleteRecord(key,id){if(!confirm("Delete this record? This cannot be undone."))return;const m=modules[key],col=key==="settings"?"setting_key":"id";const {error}=await db().from(m.table).delete().eq(col,id);if(error){toast("Could not delete: "+error.message);return}toast("Record deleted");loadModule(key)}
