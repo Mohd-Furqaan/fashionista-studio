@@ -79,5 +79,4 @@ $("upcoming-appointments").innerHTML=(appointments.data||[]).length?(appointment
 }
 function activate(key){active=key;document.querySelectorAll(".admin-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===key));$("section-title").textContent=key==="overview"?"Studio overview":modules[key].title;document.querySelectorAll(".admin-section").forEach(s=>s.hidden=s.id!==(key==="overview"?"overview-section":key+"-section"));if(key==="overview")loadOverview();else renderModule(key);if(window.innerWidth<720)window.scrollTo({top:0,behavior:"smooth"})}
 
-document.addEventListener("DOMContentLoaded",()=>{const wait=setInterval(()=>{if(window.fashionistaAuth){clearInterval(wait);$("admin-nav").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.section)));document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.jump)));activate("overview");} },50)});
-})();
+window.addEventListener("fashionista-admin-ready",()=>{$("admin-nav").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.section)));document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.jump)));activate("overview");});\n})();\n
