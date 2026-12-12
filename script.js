@@ -9,6 +9,15 @@ if (menuButton && navigation) {
     menuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navigation.classList.contains("open")) {
+      navigation.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation");
+      menuButton.focus();
+    }
+  });
+
   navigation.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
       navigation.classList.remove("open");
@@ -38,7 +47,7 @@ if (enquiryForm) {
     const message = String(formData.get("message") || "").trim();
 
     if (!WHATSAPP_NUMBER) {
-      if (formNote) formNote.textContent = "Thank you! The form is ready. The studio WhatsApp number will be connected once it is provided.";
+      if (formNote) formNote.textContent = "Your details have not been sent. The studio WhatsApp number still needs to be connected.";
       return;
     }
 
@@ -51,7 +60,8 @@ if (enquiryForm) {
     ].filter(Boolean).join("\n");
 
     const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    if (!whatsappWindow && formNote) formNote.textContent = "Your browser blocked the WhatsApp window. Please allow pop-ups and try again.";
     if (formNote) formNote.textContent = "Your WhatsApp enquiry is ready to send.";
   });
 }
