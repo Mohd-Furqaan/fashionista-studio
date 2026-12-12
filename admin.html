@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f2ed">
+<title>Administrator Sign In | FASHIONISTA STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="admin-auth.js"></script>
+</head>
+<body class="admin-body">
+<main class="admin-shell">
+<a class="admin-brand" href="index.html"><span class="brand-mark">S</span><span>FASHIONISTA <b>STUDIO</b><small>DESIGNED TO EXPRESS YOU</small></span></a>
+<section class="admin-panel" aria-labelledby="login-title">
+<div class="admin-lock" aria-hidden="true">✧</div><p class="eyebrow">PRIVATE STUDIO ACCESS</p>
+<h1 id="login-title">Welcome <em>back.</em></h1><p class="admin-lead">Sign in to your secure studio administration area.</p>
+<form id="admin-login-form" novalidate>
+<label for="admin-email-input">Administrator email</label><input id="admin-email-input" name="email" type="email" autocomplete="username" value="admin@hmail.com" required>
+<label for="admin-password-input">Password</label><input id="admin-password-input" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+<button class="button button-dark admin-submit" type="submit">Sign in securely</button>
+</form>
+<button id="forgot-password" class="admin-text-button" type="button">Forgot password?</button>
+<p id="auth-status" class="admin-status" role="status" aria-live="polite">Administrator access only. Public registration is not available.</p>
+</section>
+<a class="admin-back" href="index.html">← Back to the website</a>
+</main>
+</body></html>
