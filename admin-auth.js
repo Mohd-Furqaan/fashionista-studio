@@ -83,7 +83,7 @@
       if (!user) return;
       document.getElementById("admin-email").textContent = user.email;
       document.getElementById("admin-loading").hidden = true;
-      document.getElementById("admin-content").hidden = false;
+      document.getElementById("admin-content").hidden = false;\n      window.dispatchEvent(new Event("fashionista-admin-ready"));
     });
     client.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT" || (session && !isAdmin(session.user))) {
