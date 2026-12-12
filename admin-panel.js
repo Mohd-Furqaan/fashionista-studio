@@ -1,0 +1,83 @@
+(() => {
+"use strict";
+const db = () => window.fashionistaAuth;
+const $ = (id) => document.getElementById(id);
+const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const modules = {
+orders:{title:"Orders & tailoring",table:"orders",desc:"Track every garment from booking to delivery, including trials, due dates and advances.",fields:[
+["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["garment_name","Garment / design","text",true],["category","Category","select",true,["Women","Girls","Kids girls","Saree blouse","Other"]],["quantity","Quantity","number",true],["fabric_status","Fabric","select",true,["Customer fabric","Studio fabric","To be decided"]],["order_status","Work status","select",true,["New","Measurements","Cutting","Stitching","Trial","Alteration","Ready","Delivered","Cancelled"]],["order_date","Order date","date",true],["trial_date","Trial date","date"],["due_date","Delivery date","date"],["total_amount","Total price (₹)","number",true],["advance_amount","Advance paid (₹)","number",true],["notes","Design / work notes","textarea"]],cols:["order_number","customer_name","garment_name","order_status","due_date","total_amount","advance_amount"]},
+customers:{title:"Customers",table:"customers",desc:"Keep customer contact details and notes in one place.",fields:[["full_name","Customer name","text",true],["phone","Phone number","tel",true],["email","Email","email"],["address","Address","textarea"],["notes","Preferences / notes","textarea"]],cols:["full_name","phone","email","address"]},
+appointments:{title:"Appointments",table:"appointments",desc:"Schedule consultations, measurements, trials and fittings.",fields:[["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["appointment_at","Date and time","datetime-local",true],["purpose","Appointment type","select",true,["Consultation","Measurement","Trial / fitting","Collection","Alteration"]],["status","Status","select",true,["Booked","Completed","Cancelled","No-show"]],["notes","Notes","textarea"]],cols:["customer_name","phone","appointment_at","purpose","status"]},
+measurements:{title:"Measurements",table:"measurements",desc:"Store individual measurement profiles. Keep the customer's name and garment type clear; measurements are private.",fields:[["customer_name","Customer name","text",true],["garment_type","Garment type","select",true,["Blouse","Suit / kurta","Frock / gown","Lehenga","Girlswear","Other"]],["measured_at","Measurement date","date",true],["measurements","Measurements (JSON)","textarea",true],["notes","Fit preferences / notes","textarea"]],cols:["customer_name","garment_type","measured_at","notes"],hint:"Enter measurements as JSON, e.g. { \"bust\": 36, \"waist\": 30, \"shoulder\": 14, \"sleeve\": 10, \"length\": 42 }. Use the same units consistently."},
+enquiries:{title:"Customer enquiries",table:"enquiries",desc:"Record calls and website enquiries, follow up and mark converted enquiries.",fields:[["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["email","Email","email"],["service_interest","Interested in","text"],["event_date","Required by date","date"],["status","Enquiry status","select",true,["New","Contacted","Visit scheduled","Converted","Closed"]],["details","Enquiry details","textarea"]],cols:["customer_name","phone","service_interest","status","created_at"]},
+services:{title:"Services & pricing",table:"services",desc:"Maintain your tailoring catalogue, starting prices and estimated turnaround.",fields:[["name","Service name","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Saree blouse","Saree work","Girlswear","Alterations","Other"]],["description","Description","textarea"],["starting_price","Starting price (₹)","number",true],["estimated_days","Estimated days","number"],["is_active","Visible / active","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["name","category","starting_price","estimated_days","is_active"]},
+gallery:{title:"Design gallery",table:"gallery_items",desc:"Add your own design photographs by image URL, choose a category and publish when ready.",fields:[["title","Photo title","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Saree blouses","Sarees","Girlswear","Party wear","Work samples","Other"]],["image_url","Image URL","url",true],["description","Description","textarea"],["is_featured","Featured","select",true,["true","false"]],["is_published","Published","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["title","category","is_published","is_featured","created_at"]},
+inventory:{title:"Fabric & supplies",table:"inventory_items",desc:"Monitor fabric, lining, thread, lace, zips, buttons and other tailoring supplies.",fields:[["item_name","Item name","text",true],["category","Category","select",true,["Fabric","Lining","Thread","Lace / border","Buttons / hooks","Zip","Packaging","Other"]],["quantity","Quantity in stock","number",true],["unit","Unit","select",true,["meter","piece","cone","roll","packet","kg","other"]],["reorder_level","Low-stock alert level","number",true],["cost_per_unit","Cost per unit (₹)","number"],["supplier","Supplier","text"]],cols:["item_name","category","quantity","unit","reorder_level","supplier"]},
+payments:{title:"Payments",table:"payments",desc:"Record advances and balance payments received from customers.",fields:[["customer_name","Customer name","text",true],["amount","Amount received (₹)","number",true],["paid_at","Payment date","datetime-local",true],["payment_method","Payment method","select",true,["Cash","UPI","Bank transfer","Card","Other"]],["notes","Order number / notes","textarea"]],cols:["customer_name","amount","paid_at","payment_method","notes"]},
+expenses:{title:"Expenses",table:"expenses",desc:"Track studio expenses such as fabric purchases, supplies, rent, utilities and delivery.",fields:[["expense_date","Date","date",true],["category","Category","select",true,["Fabric","Supplies","Rent","Electricity","Maintenance","Delivery","Marketing","Other"]],["description","Description","text",true],["amount","Amount (₹)","number",true],["payment_method","Payment method","select",true,["Cash","UPI","Bank transfer","Card","Other"]]],cols:["expense_date","category","description","amount","payment_method"]},
+settings:{title:"Studio settings",table:"business_settings",desc:"Save studio contact details and working information for future website integration.",fields:[["setting_key","Setting name (key)","text",true],["setting_value","Value (JSON)","textarea",true]],cols:["setting_key","setting_value","updated_at"],hint:"Example: key = contact; value = { \"phone\": \"+91...\", \"whatsapp\": \"+91...\", \"address\": \"Hyderabad\", \"hours\": \"Mon-Sat 10am-7pm\" }"}
+};
+let active="overview", cache={};
+function toast(message){const el=$("admin-toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
+function valFor(key,v){if(v===null||v===undefined)return "—";if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return JSON.stringify(v);return String(v)}
+function displayTime(v){if(!v)return "—";const d=new Date(v);return isNaN(d) ? esc(v) : d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
+function fieldHtml(f){const [key,label,type,required,opts]=f;let control="";
+ if(type==="select") control='<select name="'+key+'" '+(required?"required":"")+'>'+opts.map(o=>'<option value="'+esc(o)+'">'+esc(o==="true"?"Yes":o==="false"?"No":o)+'</option>').join("")+'</select>';
+ else if(type==="textarea") control='<textarea name="'+key+'" '+(required?"required":"")+'></textarea>';
+ else control='<input name="'+key+'" type="'+type+'" '+(required?"required":"")+' '+(type==="number"?'min="0" step="0.01"':"")+' '+(type==="datetime-local"?"":"")+' />';
+ return '<label>'+esc(label)+(required?" *":"")+'</label>'+control;
+}
+function renderModule(key){const m=modules[key], root=$("module-sections");let section=document.getElementById(key+"-section");
+ if(!section){section=document.createElement("section");section.id=key+"-section";section.className="admin-section";section.hidden=true;section.innerHTML='<p class="section-intro">'+esc(m.desc)+'</p><div class="module-toolbar"><p id="'+key+'-count">Loading records…</p><input class="module-search" id="'+key+'-search" placeholder="Search records…" aria-label="Search records"></div><div class="module-layout"><div class="module-table-wrap"><table class="module-table"><thead><tr>'+m.cols.map(c=>'<th>'+esc(c.replaceAll("_"," "))+'</th>').join("")+'<th>Actions</th></tr></thead><tbody id="'+key+'-rows"></tbody></table></div><form class="module-form" id="'+key+'-form"><h3>Add new record</h3>'+m.fields.map(fieldHtml).join("")+(m.hint?'<p class="form-hint">'+esc(m.hint)+'</p>':"")+'<button class="button button-dark" type="submit">Save record</button><div id="'+key+'-form-message" aria-live="polite"></div></form></div>';
+ root.appendChild(section);
+ section.querySelector("form").addEventListener("submit",e=>saveRecord(e,key));
+ section.querySelector("#"+key+"-search").addEventListener("input",()=>paintRows(key));
+ }
+ loadModule(key);
+}
+async function loadModule(key){const m=modules[key];const {data,error}=await db().from(m.table).select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$(""+key+"-count").textContent="Could not load records: "+error.message;return}
+ cache[key]=data||[];paintRows(key);
+}
+function paintRows(key){const m=modules[key],rows=cache[key]||[],q=($(""+key+"-search").value||"").toLowerCase();const filtered=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+ $(""+key+"-count").textContent=filtered.length+" record(s) shown · latest 100";
+ $(""+key+"-rows").innerHTML=filtered.length?filtered.map(r=>'<tr>'+m.cols.map(c=>'<td>'+esc(c==="created_at"||c.endsWith("_at")||c.endsWith("_date")||c==="due_date"||c==="trial_date"?displayTime(r[c]):valFor(c,r[c]))+'</td>').join("")+'<td class="actions"><button class="action-btn" data-delete="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Delete</button></td></tr>').join(""):'<tr><td colspan="'+(m.cols.length+1)+'" class="module-empty">No records yet. Use the form to add the first one.</td></tr>';
+ $(""+key+"-rows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.module,b.dataset.delete)));
+}
+async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.currentTarget,fd=new FormData(form),record={};
+ for(const f of m.fields){const k=f[0],type=f[2],v=fd.get(k);if(v===null||v==="")continue;
+ if(type==="number")record[k]=Number(v);
+ else if(type==="select"&&(v==="true"||v==="false"))record[k]=v==="true";
+ else if(k==="measurements"||k==="setting_value"){try{record[k]=JSON.parse(v)}catch{message(key,"Enter valid JSON in the "+k+" field.","error");return}}
+ else if(type==="datetime-local")record[k]=new Date(v).toISOString();
+ else record[k]=v;
+ }
+ if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
+ const {error}=await db().from(m.table).insert(record);
+ if(error){message(key,error.message,"error");return}
+ form.reset();message(key,"Saved successfully.","success");toast("Record saved");await loadModule(key);
+}
+function message(key,text,kind){const el=$(""+key+"-form-message");el.className=kind==="error"?"module-error":"module-success";el.textContent=text}
+async function deleteRecord(key,id){if(!confirm("Delete this record? This cannot be undone."))return;const m=modules[key],col=key==="settings"?"setting_key":"id";const {error}=await db().from(m.table).delete().eq(col,id);if(error){toast("Could not delete: "+error.message);return}toast("Record deleted");loadModule(key)}
+async function loadOverview(){const queries=await Promise.all([
+ db().from("orders").select("id,order_number,customer_name,garment_name,order_status,due_date,total_amount,advance_amount").order("created_at",{ascending:false}).limit(6),
+ db().from("customers").select("id",{count:"exact",head:true}),
+ db().from("appointments").select("id,customer_name,appointment_at,purpose,status").gte("appointment_at",new Date().toISOString()).order("appointment_at").limit(5),
+ db().from("enquiries").select("id",{count:"exact",head:true}).eq("status","New"),
+ db().from("orders").select("id",{count:"exact",head:true}).not("order_status","in",'("Delivered","Cancelled")'),
+ db().from("orders").select("total_amount,advance_amount"),
+ db().from("expenses").select("amount")
+]);
+const [orders,customers,appointments,enquiries,activeOrders,allOrders,expenses]=queries;
+if(orders.error||customers.error||appointments.error){toast("Some overview data could not be loaded.");}
+const outstanding=(allOrders.data||[]).reduce((s,r)=>s+Number(r.total_amount||0)-Number(r.advance_amount||0),0);
+const spent=(expenses.data||[]).reduce((s,r)=>s+Number(r.amount||0),0);
+$("overview-stats").innerHTML=[["Active orders",activeOrders.count??0,"Not yet delivered"],["Customers",customers.count??0,"Customer records"],["New enquiries",enquiries.count??0,"Need follow-up"],["Outstanding balance",money(outstanding),"Order totals less advances"],["Expenses recorded",money(spent),"All recorded expenses"]].map(a=>'<article class="stat-card"><small>'+esc(a[0])+'</small><strong>'+esc(a[1])+'</strong><span>'+esc(a[2])+'</span></article>').join("");
+$("recent-orders").innerHTML=(orders.data||[]).length?(orders.data||[]).map(r=>'<div class="data-row"><div><strong>#'+esc(r.order_number)+' · '+esc(r.garment_name)+'</strong><small>'+esc(r.customer_name)+' · '+esc(r.order_status)+'</small></div><div class="row-meta">'+money(r.total_amount)+'<small>Due '+esc(r.due_date||"not set")+'</small></div></div>').join(""):'<div class="empty-state">No stitching orders yet.</div>';
+$("upcoming-appointments").innerHTML=(appointments.data||[]).length?(appointments.data||[]).map(r=>'<div class="data-row"><div><strong>'+esc(r.customer_name)+'</strong><small>'+esc(r.purpose)+' · '+esc(r.status)+'</small></div><div class="row-meta">'+esc(displayTime(r.appointment_at))+'</div></div>').join(""):'<div class="empty-state">No upcoming appointments.</div>';
+}
+function activate(key){active=key;document.querySelectorAll(".admin-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===key));$("section-title").textContent=key==="overview"?"Studio overview":modules[key].title;document.querySelectorAll(".admin-section").forEach(s=>s.hidden=s.id!==(key==="overview"?"overview-section":key+"-section"));if(key==="overview")loadOverview();else renderModule(key);if(window.innerWidth<720)window.scrollTo({top:0,behavior:"smooth"})}
+document.addEventListener("click",e=>{const nav=e.target.closest("[data-section]");if(nav)activate(nav.dataset.section);const jump=e.target.closest("[data-jump]");if(jump)activate(jump.dataset.jump)});
+document.addEventListener("DOMContentLoaded",()=>{const wait=setInterval(()=>{if(window.fashionistaAuth){clearInterval(wait);$("admin-nav").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.section)));document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.jump)));} },50)});
+})();
