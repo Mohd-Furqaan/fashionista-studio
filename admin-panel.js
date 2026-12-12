@@ -36,7 +36,7 @@ function renderModule(key){const m=modules[key], root=$("module-sections");let s
  }
  loadModule(key);
 }
-async function loadModule(key){const m=modules[key];const sortColumn = key==="settings" ? "updated_at" : "created_at";
+async function loadModule(key){const m=modules[key];const sortColumn = (key==="settings" || key==="inventory") ? "updated_at" : "created_at";
  const {data,error}=await db().from(m.table).select("*").order(sortColumn,{ascending:false}).limit(100);
  if(error){$(""+key+"-count").textContent="Could not load records: "+error.message;return}
  cache[key]=data||[];paintRows(key);
