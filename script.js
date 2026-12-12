@@ -32,39 +32,50 @@ if (year) year.textContent = new Date().getFullYear();
 
 // Add the studio's WhatsApp number here, including country code, without + or spaces.
 // Example format for India: 91XXXXXXXXXX
-const WHATSAPP_NUMBER = "";
+const SUPABASE_URL = "https://mpqmyhayxqgbnrasocoy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-6iOENJ7654EEYC_QOUi_Q_Dl5eL5MM";
+const enquiryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const enquiryForm = document.getElementById("enquiry-form");
 const formNote = document.getElementById("form-note");
 
 if (enquiryForm) {
-  enquiryForm.addEventListener("submit", (event) => {
+  enquiryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(enquiryForm);
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
     const interest = String(formData.get("interest") || "").trim();
-    const message = String(formData.get("message") || "").trim();
+    const details = String(formData.get("message") || "").trim();
+    const submit = enquiryForm.querySelector('button[type="submit"]');
 
-    if (!WHATSAPP_NUMBER) {
-      if (formNote) formNote.textContent = "Your details have not been sent. The studio WhatsApp number still needs to be connected.";
+    if (!name || !phone || !interest) {
+      if (formNote) formNote.textContent = "Please enter your name, phone number and the service you need.";
       return;
     }
 
-    const text = [
-      "Hello FASHIONISTA STUDIO!",
-      "My name is " + name + ".",
-      "My phone number: " + phone,
-      "I am interested in: " + interest + ".",
-      message ? "Message: " + message : ""
-    ].filter(Boolean).join("\n");
+    submit.disabled = true;
+    submit.textContent = "Sending enquiry…";
+    if (formNote) formNote.textContent = "Submitting your enquiry securely…";
 
-    const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
-    const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    if (formNote) {
-      formNote.textContent = whatsappWindow
-        ? "WhatsApp opened with your enquiry. Please review it and press Send."
-        : "Your browser may have blocked WhatsApp. Please allow pop-ups and try again.";
+    const { error } = await enquiryClient.from("enquiries").insert({
+      customer_name: name,
+      phone,
+      service_interest: interest,
+      details: details || null,
+      status: "New"
+    });
+
+    if (error) {
+      if (formNote) formNote.textContent = "We could not submit your enquiry right now. Please try again or contact the studio directly.";
+      submit.disabled = false;
+      submit.innerHTML = 'Send Enquiry <span>↗</span>';
+      return;
     }
+
+    enquiryForm.reset();
+    if (formNote) formNote.textContent = "Thank you! Your enquiry has been received. Fashionista Studio will contact you soon.";
+    submit.disabled = false;
+    submit.innerHTML = 'Send Enquiry <span>↗</span>';
   });
 }
