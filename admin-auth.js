@@ -5,7 +5,7 @@
   "use strict";
   const SUPABASE_URL = "https://mpqmyhayxqgbnrasocoy.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-6iOENJ7654EEYC_QOUi_Q_Dl5eL5MM";
-  const ADMIN_EMAIL = "admin@hmail.com";
+  const ADMIN_EMAIL = "admin@gmail.com";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -65,7 +65,7 @@
     reset.addEventListener("click", async () => {
       const email = cleanEmail(loginForm.elements.email.value);
       if (email !== ADMIN_EMAIL) {
-        showStatus("Enter admin@hmail.com above, then request a reset.", "error");
+        showStatus("Enter admin@gmail.com above, then request a reset.", "error");
         loginForm.elements.email.focus();
         return;
       }
