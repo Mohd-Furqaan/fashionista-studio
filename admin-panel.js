@@ -78,6 +78,6 @@ $("recent-orders").innerHTML=(orders.data||[]).length?(orders.data||[]).map(r=>'
 $("upcoming-appointments").innerHTML=(appointments.data||[]).length?(appointments.data||[]).map(r=>'<div class="data-row"><div><strong>'+esc(r.customer_name)+'</strong><small>'+esc(r.purpose)+' · '+esc(r.status)+'</small></div><div class="row-meta">'+esc(displayTime(r.appointment_at))+'</div></div>').join(""):'<div class="empty-state">No upcoming appointments.</div>';
 }
 function activate(key){active=key;document.querySelectorAll(".admin-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===key));$("section-title").textContent=key==="overview"?"Studio overview":modules[key].title;document.querySelectorAll(".admin-section").forEach(s=>s.hidden=s.id!==(key==="overview"?"overview-section":key+"-section"));if(key==="overview")loadOverview();else renderModule(key);if(window.innerWidth<720)window.scrollTo({top:0,behavior:"smooth"})}
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-section]");if(nav)activate(nav.dataset.section);const jump=e.target.closest("[data-jump]");if(jump)activate(jump.dataset.jump)});
+
 document.addEventListener("DOMContentLoaded",()=>{const wait=setInterval(()=>{if(window.fashionistaAuth){clearInterval(wait);$("admin-nav").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.section)));document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.jump)));activate("overview");} },50)});
 })();
