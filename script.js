@@ -30,11 +30,19 @@ if (menuButton && navigation) {
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Add the studio's WhatsApp number here, including country code, without + or spaces.
-// Example format for India: 91XXXXXXXXXX
+// Public enquiry form uses Supabase. Gallery photos and videos are static
+// files in /assets and are not uploaded to Supabase.
 const SUPABASE_URL = "https://mpqmyhayxqgbnrasocoy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-6iOENJ7654EEYC_QOUi_Q_Dl5eL5MM";
-const enquiryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let enquiryClient = null;
+
+if (window.supabase && typeof window.supabase.createClient === "function") {
+  try {
+    enquiryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  } catch (error) {
+    console.error("Could not initialise the enquiry service:", error);
+  }
+}
 
 const enquiryForm = document.getElementById("enquiry-form");
 const formNote = document.getElementById("form-note");
@@ -42,6 +50,7 @@ const formNote = document.getElementById("form-note");
 if (enquiryForm) {
   enquiryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const formData = new FormData(enquiryForm);
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
@@ -54,28 +63,38 @@ if (enquiryForm) {
       return;
     }
 
-    submit.disabled = true;
-    submit.textContent = "Sending enquiry…";
-    if (formNote) formNote.textContent = "Submitting your enquiry securely…";
-
-    const { error } = await enquiryClient.from("enquiries").insert({
-      customer_name: name,
-      phone,
-      service_interest: interest,
-      details: details || null,
-      status: "New"
-    });
-
-    if (error) {
-      if (formNote) formNote.textContent = "We could not submit your enquiry right now. Please try again or contact the studio directly.";
-      submit.disabled = false;
-      submit.innerHTML = 'Send Enquiry <span>↗</span>';
+    if (!enquiryClient) {
+      if (formNote) formNote.textContent = "The online enquiry service is temporarily unavailable. Please email bintsaba76@gmail.com.";
       return;
     }
 
-    enquiryForm.reset();
-    if (formNote) formNote.textContent = "Thank you! Your enquiry has been received. Fashionista Studio will contact you soon.";
-    submit.disabled = false;
-    submit.innerHTML = 'Send Enquiry <span>↗</span>';
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "Sending enquiry…";
+    }
+    if (formNote) formNote.textContent = "Submitting your enquiry securely…";
+
+    try {
+      const { error } = await enquiryClient.from("enquiries").insert({
+        customer_name: name,
+        phone,
+        service_interest: interest,
+        details: details || null,
+        status: "New"
+      });
+
+      if (error) throw error;
+
+      enquiryForm.reset();
+      if (formNote) formNote.textContent = "Thank you! Your enquiry has been received. Fashionista Studio will contact you soon.";
+    } catch (error) {
+      console.error("Enquiry submission failed:", error);
+      if (formNote) formNote.textContent = "We could not submit your enquiry right now. Please try again or email bintsaba76@gmail.com.";
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.innerHTML = 'Send Enquiry <span>↗</span>';
+      }
+    }
   });
 }
