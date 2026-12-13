@@ -41,3 +41,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:900px){.gallery img,.gallery video{height:230px}}
 @media(max-width:680px){.gallery img,.gallery video{height:220px}}
 @media(max-width:380px){.gallery img,.gallery video{height:175px}}
+
+
+/* Graceful fallback for unavailable third-party inspiration images. Never reuse the studio's own uploaded photos. */
+.image-unavailable {
+  background: linear-gradient(135deg, #f4e9e2 0%, #ead8cf 48%, #f8f2ed 100%);
+  min-height: 220px;
+}
