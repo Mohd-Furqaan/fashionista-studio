@@ -16,12 +16,12 @@ gallery:{title:"Design gallery",table:"gallery_items",desc:"Add your own design 
 inventory:{title:"Fabric & supplies",table:"inventory_items",desc:"Monitor fabric, lining, thread, lace, zips, buttons and other tailoring supplies.",fields:[["item_name","Item name","text",true],["category","Category","select",true,["Fabric","Lining","Thread","Lace / border","Buttons / hooks","Zip","Packaging","Other"]],["quantity","Quantity in stock","number",true],["unit","Unit","select",true,["meter","piece","cone","roll","packet","kg","other"]],["reorder_level","Low-stock alert level","number",true],["cost_per_unit","Cost per unit (₹)","number"],["supplier","Supplier","text"]],cols:["item_name","category","quantity","unit","reorder_level","supplier"]},
 payments:{title:"Payments",table:"payments",desc:"Record advances and balance payments received from customers.",fields:[["customer_name","Customer name","text",true],["amount","Amount received (₹)","number",true],["paid_at","Payment date","datetime-local",true],["payment_method","Payment method","select",true,["Cash","Online"]],["notes","Order number / notes","textarea"]],cols:["customer_name","amount","paid_at","payment_method","notes"]},
 expenses:{title:"Expenses",table:"expenses",desc:"Track studio expenses such as fabric purchases, supplies, rent, utilities and delivery.",fields:[["expense_date","Date","date",true],["category","Category","select",true,["Fabric","Supplies","Rent","Electricity","Maintenance","Delivery","Marketing","Other"]],["description","Description","text",true],["amount","Amount (₹)","number",true],["payment_method","Payment method","select",true,["Cash","Online"]]],cols:["expense_date","category","description","amount","payment_method"]},
-settings:{title:"Studio settings",table:"business_settings",desc:"Save studio contact details and working information for future website integration.",fields:[["setting_key","Setting name (key)","text",true],["setting_value","Value (JSON)","textarea",true]],cols:["setting_key","setting_value","updated_at"],hint:"Example: key = contact; value = { \"phone\": \"+91...\", \"whatsapp\": \"+91...\", \"address\": \"Hyderabad\", \"hours\": \"Mon-Sat 10am-7pm\" }"}
+settings:{title:"Studio settings",table:"business_settings",desc:"Save studio contact details and working information for future website integration.",fields:[["setting_key","Setting name (key)","text",true],["setting_value","Value (JSON)","textarea",true]],cols:["setting_key","setting_value","updated_at"],hint:"Example: key = contact; value = { \"email\": \"studio@example.com\", \"address\": \"Hyderabad\", \"hours\": \"Mon-Sat 10am-7pm\" }. Do not add messaging-app details unless the studio chooses to offer them."}
 };
 let active="overview", cache={}, editing={};
 function toast(message){const el=$("admin-toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function valFor(key,v){if(v===null||v===undefined)return "—";if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return JSON.stringify(v);return String(v)}
-function displayTime(v){if(!v)return "—";const d=new Date(v);return isNaN(d) ? esc(v) : d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
+function displayTime(v){if(!v)return "—";const raw=String(v);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){const [y,m,d]=raw.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-IN",{dateStyle:"medium"});}const date=new Date(v);return isNaN(date)?esc(v):date.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
 function fieldHtml(f){const [key,label,type,required,opts]=f;let control="";
  if(type==="select") control='<select name="'+key+'" '+(required?"required":"")+'>'+opts.map(o=>'<option value="'+esc(o)+'">'+esc(o==="true"?"Yes":o==="false"?"No":o)+'</option>').join("")+'</select>';
  else if(type==="textarea") control='<textarea name="'+key+'" '+(required?"required":"")+'></textarea>';
@@ -71,7 +71,7 @@ async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.
  else if(type==="datetime-local")record[k]=new Date(v).toISOString();
  else record[k]=v;
  }
- if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
+ if(key==="orders"&&Number(record.quantity||0)<1){message(key,"Order quantity must be at least 1.","error");return}\n if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){message(key,"Amount must be greater than zero.","error");return}\n if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
  const wasEditing=!!editing[key],col=key==="settings"?"setting_key":"id";
  const result=wasEditing?await db().from(m.table).update(record).eq(col,editing[key]):await db().from(m.table).insert(record);
  if(result.error){message(key,result.error.message,"error");return}
@@ -90,7 +90,7 @@ async function loadOverview(){const queries=await Promise.all([
  db().from("expenses").select("amount")
 ]);
 const [orders,customers,appointments,enquiries,activeOrders,allOrders,expenses]=queries;
-if(orders.error||customers.error||appointments.error){toast("Some overview data could not be loaded.");}
+if(queries.some(result=>result.error)){toast("Some overview data could not be loaded. Open the related section to see its exact error.");}
 const outstanding=(allOrders.data||[]).reduce((s,r)=>s+Number(r.total_amount||0)-Number(r.advance_amount||0),0);
 const spent=(expenses.data||[]).reduce((s,r)=>s+Number(r.amount||0),0);
 $("overview-stats").innerHTML=[["Active orders",activeOrders.count??0,"Not yet delivered"],["Customers",customers.count??0,"Customer records"],["New enquiries",enquiries.count??0,"Need follow-up"],["Outstanding balance",money(outstanding),"Order totals less advances"],["Expenses recorded",money(spent),"All recorded expenses"]].map(a=>'<article class="stat-card"><small>'+esc(a[0])+'</small><strong>'+esc(a[1])+'</strong><span>'+esc(a[2])+'</span></article>').join("");
