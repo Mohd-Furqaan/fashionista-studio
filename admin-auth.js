@@ -3,6 +3,13 @@
    No service-role key is used in this browser application. */
 (() => {
   "use strict";
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    const status = document.getElementById("auth-status") || document.getElementById("reset-status");
+    if (status) status.textContent = "The secure sign-in service did not load. Refresh the page or try again shortly.";
+    const loading = document.getElementById("admin-loading");
+    if (loading) { loading.hidden = false; loading.textContent = "The secure sign-in service did not load. Refresh the page or try again shortly."; }
+    return;
+  }
   const SUPABASE_URL = "https://mpqmyhayxqgbnrasocoy.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-6iOENJ7654EEYC_QOUi_Q_Dl5eL5MM";
   const ADMIN_EMAIL = "bintsaba76@gmail.com";
