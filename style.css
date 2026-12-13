@@ -34,3 +34,10 @@
 .skip-link:focus{top:12px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rose-dark);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Original studio gallery photos and videos */
+.gallery img,.gallery video{display:block;width:100%;height:300px;object-fit:cover;background:#e9ded7}
+.gallery video{object-fit:contain;background:#211b19}
+@media(max-width:900px){.gallery img,.gallery video{height:230px}}
+@media(max-width:680px){.gallery img,.gallery video{height:220px}}
+@media(max-width:380px){.gallery img,.gallery video{height:175px}}
