@@ -21,7 +21,7 @@ settings:{title:"Studio settings",table:"business_settings",desc:"Save studio co
 let active="overview", cache={}, editing={};
 function toast(message){const el=$("admin-toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function valFor(key,v){if(v===null||v===undefined)return "—";if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return JSON.stringify(v);return String(v)}
-function displayTime(v){if(!v)return "—";const raw=String(v);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){const [y,m,d]=raw.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-IN",{dateStyle:"medium"});}const date=new Date(v);return isNaN(date)?esc(v):date.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
+function displayTime(v){if(!v)return "—";const raw=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const [y,m,d]=raw.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-IN",{dateStyle:"medium"});}const date=new Date(v);return isNaN(date)?esc(v):date.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
 function fieldHtml(f){const [key,label,type,required,opts]=f;let control="";
  if(type==="select") control='<select name="'+key+'" '+(required?"required":"")+'>'+opts.map(o=>'<option value="'+esc(o)+'">'+esc(o==="true"?"Yes":o==="false"?"No":o)+'</option>').join("")+'</select>';
  else if(type==="textarea") control='<textarea name="'+key+'" '+(required?"required":"")+'></textarea>';
@@ -71,7 +71,9 @@ async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.
  else if(type==="datetime-local")record[k]=new Date(v).toISOString();
  else record[k]=v;
  }
- if(key==="orders"&&Number(record.quantity||0)<1){message(key,"Order quantity must be at least 1.","error");return}\n if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){message(key,"Amount must be greater than zero.","error");return}\n if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
+ if(key==="orders"&&Number(record.quantity||0)<1){message(key,"Order quantity must be at least 1.","error");return}
+ if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){message(key,"Amount must be greater than zero.","error");return}
+ if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
  const wasEditing=!!editing[key],col=key==="settings"?"setting_key":"id";
  const result=wasEditing?await db().from(m.table).update(record).eq(col,editing[key]):await db().from(m.table).insert(record);
  if(result.error){message(key,result.error.message,"error");return}
