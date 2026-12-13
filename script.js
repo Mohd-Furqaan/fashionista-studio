@@ -58,7 +58,12 @@ if (enquiryForm) {
     const details = String(formData.get("message") || "").trim();
     const submit = enquiryForm.querySelector('button[type="submit"]');
 
-    if (name.length < 2 || name.length > 100 || phone.length < 7 || phone.length > 25 || interest.length > 120 || details.length > 3000) {\n      if (formNote) formNote.textContent = "Please check your details: name (2–100 characters), phone (7–25 characters), and message (up to 3,000 characters).";\n      return;\n    }\n\n    if (!name || !phone || !interest) {
+    if (name.length < 2 || name.length > 100 || phone.length < 7 || phone.length > 25 || interest.length > 120 || details.length > 3000) {
+      if (formNote) formNote.textContent = "Please check your details: name (2–100 characters), phone (7–25 characters), and message (up to 3,000 characters).";
+      return;
+    }
+
+    if (!name || !phone || !interest) {
       if (formNote) formNote.textContent = "Please enter your name, phone number and the service you need.";
       return;
     }
