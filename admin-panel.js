@@ -66,6 +66,7 @@ function startEdit(key,id){
 }
 async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.currentTarget,fd=new FormData(form),record={};
  if(key==="gallery"){const photo=fd.get("dress_photo");if(photo&&photo.size){if(!["image/jpeg","image/png","image/webp"].includes(photo.type)){message(key,"Choose a JPG, PNG or WebP image.","error");return}if(photo.size>10*1024*1024){message(key,"Photo must be smaller than 10 MB.","error");return}const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";const path=crypto.randomUUID()+"."+ext;const {error:uploadError}=await db().storage.from("fashion-dresses").upload(path,photo,{contentType:photo.type,upsert:false});if(uploadError){message(key,"Photo upload failed: "+uploadError.message,"error");return}record.image_url=db().storage.from("fashion-dresses").getPublicUrl(path).data.publicUrl;}}
+ if(key==="gallery"&&!record.image_url&&!String(fd.get("image_url")||"").trim()){message(key,"Please upload a dress photo or provide an image URL.","error");return}
  for(const f of m.fields){const k=f[0],type=f[2],v=fd.get(k);if(type==="file")continue;if(v===null||v===""){if(editing[key]&&!(key==="gallery"&&k==="image_url"&&record.image_url))record[k]=null;continue}
  if(type==="number")record[k]=Number(v);
  else if(type==="select"&&(v==="true"||v==="false"))record[k]=v==="true";
