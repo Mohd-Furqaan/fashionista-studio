@@ -30,8 +30,7 @@ if (menuButton && navigation) {
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Public enquiry form uses Supabase. Gallery photos and videos are static
-// files in /assets and are not uploaded to Supabase.
+// Public enquiry form and owner-managed design gallery use Supabase.
 const SUPABASE_URL = "https://mpqmyhayxqgbnrasocoy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-6iOENJ7654EEYC_QOUi_Q_Dl5eL5MM";
 let enquiryClient = null;
@@ -102,4 +101,33 @@ if (enquiryForm) {
       }
     }
   });
+}
+
+
+// Append designs published by the owner in the admin dashboard.
+if (enquiryClient) {
+  const publicGallery = document.querySelector(".gallery");
+  if (publicGallery) {
+    enquiryClient.from("gallery_items").select("id,title,image_url")
+      .eq("is_published", true).order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) { console.error("Could not load studio designs:", error); return; }
+        (data || []).forEach((item) => {
+          if (!item.image_url) return;
+          const figure = document.createElement("figure");
+          figure.className = "owner-gallery-item";
+          const img = document.createElement("img");
+          img.src = item.image_url;
+          img.alt = item.title || "Fashionista Studio original design";
+          img.loading = "lazy"; img.decoding = "async";
+          figure.appendChild(img);
+          if (item.title) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = item.title; figure.appendChild(caption);
+          }
+          publicGallery.appendChild(figure);
+        });
+      });
+  }
 }
