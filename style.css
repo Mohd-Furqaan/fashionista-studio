@@ -62,3 +62,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 body.photo-viewer-open{overflow:hidden}
 @media(max-width:680px){.photo-viewer{padding:62px 10px 45px}.photo-viewer-image.is-zoomed{transform:scale(1.35)}}
 @media(prefers-reduced-motion:reduce){.photo-viewer-image{transition:none}}
+
+/* Gallery viewer navigation controls */
+.photo-viewer-prev,.photo-viewer-next{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:48px;height:64px;border:1px solid rgba(255,255,255,.45);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:48px/1 var(--sans);display:grid;place-items:center;cursor:pointer}.photo-viewer-prev{left:14px}.photo-viewer-next{right:14px}.photo-viewer-count{position:absolute;top:24px;left:50%;transform:translateX(-50%);color:#fff;font:12px var(--sans);letter-spacing:.12em}@media(max-width:680px){.photo-viewer-prev,.photo-viewer-next{width:38px;height:52px;font-size:38px;background:rgba(255,255,255,.2)}.photo-viewer-prev{left:6px}.photo-viewer-next{right:6px}.photo-viewer-count{top:28px}}
