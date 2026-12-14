@@ -126,3 +126,74 @@ if (enquiryClient) {
       });
   }
 }
+
+
+// Accessible full-screen viewer for every image in the original studio gallery,
+// including photos loaded later from the owner admin dashboard.
+(() => {
+  const gallery = document.querySelector(".gallery");
+  if (!gallery) return;
+
+  const viewer = document.createElement("div");
+  viewer.className = "photo-viewer";
+  viewer.hidden = true;
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", "Dress photo viewer");
+  viewer.innerHTML = `
+    <button class="photo-viewer-close" type="button" aria-label="Close image">×</button>
+    <button class="photo-viewer-zoom" type="button" aria-label="Zoom image">＋</button>
+    <img class="photo-viewer-image" alt="">
+    <p class="photo-viewer-hint">Tap the image or use + to zoom · Pinch to zoom on mobile</p>
+  `;
+  document.body.appendChild(viewer);
+
+  const preview = viewer.querySelector(".photo-viewer-image");
+  const closeButton = viewer.querySelector(".photo-viewer-close");
+  const zoomButton = viewer.querySelector(".photo-viewer-zoom");
+  let previousFocus = null;
+  let zoomed = false;
+
+  function setZoom(next) {
+    zoomed = next;
+    preview.classList.toggle("is-zoomed", zoomed);
+    zoomButton.textContent = zoomed ? "−" : "＋";
+    zoomButton.setAttribute("aria-label", zoomed ? "Zoom out" : "Zoom image");
+  }
+
+  function closeViewer() {
+    viewer.hidden = true;
+    document.body.classList.remove("photo-viewer-open");
+    preview.removeAttribute("src");
+    setZoom(false);
+    if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+  }
+
+  gallery.addEventListener("click", (event) => {
+    const image = event.target.closest("img");
+    if (!image || !gallery.contains(image)) return;
+    event.preventDefault();
+    previousFocus = image;
+    preview.src = image.currentSrc || image.src;
+    preview.alt = image.alt || "Fashionista Studio dress design";
+    viewer.hidden = false;
+    document.body.classList.add("photo-viewer-open");
+    setZoom(false);
+    closeButton.focus();
+  });
+
+  closeButton.addEventListener("click", closeViewer);
+  zoomButton.addEventListener("click", () => setZoom(!zoomed));
+  preview.addEventListener("click", () => setZoom(!zoomed));
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) closeViewer();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (viewer.hidden) return;
+    if (event.key === "Escape") closeViewer();
+    if (event.key === "Tab") {
+      event.preventDefault();
+      (document.activeElement === closeButton ? zoomButton : closeButton).focus();
+    }
+  });
+})();
