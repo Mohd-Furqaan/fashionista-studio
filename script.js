@@ -104,7 +104,8 @@ if (enquiryForm) {
 }
 
 
-// Append designs published by the owner in the admin dashboard.
+
+ // Append designs published by the owner in the admin dashboard.
 if (enquiryClient) {
   const publicGallery = document.querySelector(".gallery");
   if (publicGallery) {
@@ -115,18 +116,12 @@ if (enquiryClient) {
         if (error) { console.error("Could not load studio designs:", error); return; }
         (data || []).forEach((item) => {
           if (!item.image_url) return;
-          const figure = document.createElement("figure");
-          figure.className = "owner-gallery-item";
           const img = document.createElement("img");
+          img.className = "owner-gallery-photo";
           img.src = item.image_url;
           img.alt = item.title || "Fashionista Studio original design";
           img.loading = "lazy"; img.decoding = "async";
-          figure.appendChild(img);
-          if (item.title) {
-            const caption = document.createElement("figcaption");
-            caption.textContent = item.title; figure.appendChild(caption);
-          }
-          publicGallery.appendChild(figure);
+          publicGallery.appendChild(img);
         });
       });
   }
