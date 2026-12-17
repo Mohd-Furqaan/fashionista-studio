@@ -73,6 +73,13 @@ function startEdit(key,id){
  if(f[0]==="setting_value")value=typeof value==="object"?JSON.stringify(value,null,2):value;
  if(f[2]==="datetime-local"&&value){const d=new Date(value);value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
  if(f[2]==="date"&&value)value=String(value).slice(0,10);
+ if(el.tagName==="SELECT"&&value!==""&&!Array.from(el.options).some(option=>option.value===String(value))){
+  const legacyOption=document.createElement("option");
+  legacyOption.value=String(value);
+  legacyOption.textContent=String(value)+" (existing record)";
+  legacyOption.dataset.legacy="true";
+  el.add(legacyOption);
+ }
  el.value=String(value);
  }
  form.querySelector("h3").textContent="Edit record";
@@ -114,6 +121,9 @@ async function saveRecord(e,key){
    if(type==="number"){
     const number=Number(value);
     if(!Number.isFinite(number)||number<0) throw new Error("Enter a valid non-negative number for "+fieldKey.replaceAll("_"," ")+".");
+    if((key==="orders"&&fieldKey==="quantity")||fieldKey==="estimated_days"||fieldKey==="sort_order"){
+     if(!Number.isInteger(number)) throw new Error("Enter a whole number for "+fieldKey.replaceAll("_"," ")+".");
+    }
     record[fieldKey]=number;
    }else if(type==="select"&&(value==="true"||value==="false")){
     record[fieldKey]=value==="true";
@@ -143,6 +153,7 @@ async function saveRecord(e,key){
   if(result.error) throw result.error;
   editing[key]=null;
   form.reset();
+  form.querySelectorAll('option[data-legacy="true"]').forEach(option=>option.remove());
   form.querySelector("h3").textContent="Add new record";
   submit.textContent="Save record";
   message(key,isEditing?"Updated successfully.":"Saved successfully.","success");
