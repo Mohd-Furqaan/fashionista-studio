@@ -6,28 +6,44 @@ const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN",{maximumFract
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const modules = {
 orders:{title:"Orders & tailoring",table:"orders",desc:"Track every garment from booking to delivery, including trials, due dates and advances.",fields:[
-["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["garment_name","Garment / design","text",true],["category","Category","select",true,["Women","Girls","Kids girls","Saree blouse","Other"]],["quantity","Quantity","number",true],["fabric_status","Fabric","select",true,["Customer fabric","Studio fabric","To be decided"]],["order_status","Work status","select",true,["New","Measurements","Cutting","Stitching","Trial","Alteration","Ready","Delivered","Cancelled"]],["order_date","Order date","date",true],["trial_date","Trial date","date"],["due_date","Delivery date","date"],["total_amount","Total price (₹)","number",true],["advance_amount","Advance paid (₹)","number",true],["notes","Design / work notes","textarea"]],cols:["order_number","customer_name","garment_name","order_status","due_date","total_amount","advance_amount"]},
+["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["garment_name","Garment / design","text",true],["category","Category","select",true,["Women","Girls","Kids girls","Other"]],["quantity","Quantity","number",true],["fabric_status","Fabric","select",true,["Customer fabric","Studio fabric","To be decided"]],["order_status","Work status","select",true,["New","Measurements","Cutting","Stitching","Trial","Alteration","Ready","Delivered","Cancelled"]],["order_date","Order date","date",true],["trial_date","Trial date","date"],["due_date","Delivery date","date"],["total_amount","Total price (₹)","number",true],["advance_amount","Advance paid (₹)","number",true],["notes","Design / work notes","textarea"]],cols:["order_number","customer_name","garment_name","order_status","due_date","total_amount","advance_amount"]},
 customers:{title:"Customers",table:"customers",desc:"Keep customer contact details and notes in one place.",fields:[["full_name","Customer name","text",true],["phone","Phone number","tel",true],["email","Email","email"],["address","Address","textarea"],["notes","Preferences / notes","textarea"]],cols:["full_name","phone","email","address"]},
 appointments:{title:"Appointments",table:"appointments",desc:"Schedule consultations, measurements, trials and fittings.",fields:[["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["appointment_at","Date and time","datetime-local",true],["purpose","Appointment type","select",true,["Consultation","Measurement","Trial / fitting","Collection","Alteration"]],["status","Status","select",true,["Booked","Completed","Cancelled","No-show"]],["notes","Notes","textarea"]],cols:["customer_name","phone","appointment_at","purpose","status"]},
 measurements:{title:"Measurements",table:"measurements",desc:"Track studio measurement visits. Customers visit the studio for their actual measurements; no body measurements are stored online.",fields:[["customer_name","Customer name","text",true],["measured_at","Visit date","date",true],["status","Measurement status","select",true,["Pending","Completed"]]],cols:["customer_name","measured_at","status"]},
 enquiries:{title:"Customer enquiries",table:"enquiries",desc:"Record calls and website enquiries, follow up and mark converted enquiries.",fields:[["customer_name","Customer name","text",true],["phone","Phone number","tel",true],["email","Email","email"],["service_interest","Interested in","text"],["event_date","Required by date","date"],["status","Enquiry status","select",true,["New","Contacted","Visit scheduled","Converted","Closed"]],["details","Enquiry details","textarea"]],cols:["customer_name","phone","service_interest","status","created_at"]},
-services:{title:"Services & pricing",table:"services",desc:"Maintain your tailoring catalogue, starting prices and estimated turnaround.",fields:[["name","Service name","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Saree blouse","Saree work","Girlswear","Alterations","Other"]],["description","Description","textarea"],["starting_price","Starting price (₹)","number",true],["estimated_days","Estimated days","number"],["is_active","Visible / active","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["name","category","starting_price","estimated_days","is_active"]},
-gallery:{title:"Design gallery",table:"gallery_items",desc:"Upload original dress photos from your phone or computer. Published designs appear on the public website.",fields:[["title","Dress name","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Saree blouses","Sarees","Girlswear","Party wear","Work samples","Other"]],["dress_photo","Upload dress photo (JPG, PNG or WebP)","file",false],["image_url","Existing image URL (optional)","url",false],["description","Description","textarea"],["is_featured","Featured","select",true,["true","false"]],["is_published","Publish on website","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["title","category","is_published","is_featured","created_at"]},
+services:{title:"Services & pricing",table:"services",desc:"Maintain your tailoring catalogue, starting prices and estimated turnaround.",fields:[["name","Service name","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Girlswear","Alterations","Other"]],["description","Description","textarea"],["starting_price","Starting price (₹)","number",true],["estimated_days","Estimated days","number"],["is_active","Visible / active","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["name","category","starting_price","estimated_days","is_active"]},
+gallery:{title:"Design gallery",table:"gallery_items",desc:"Upload original dress photos from your phone or computer. Published designs appear on the public website.",fields:[["title","Dress name","text",true],["category","Category","select",true,["Designer suits","Frocks & gowns","Girlswear","Party wear","Work samples","Other"]],["dress_photo","Upload dress photo (JPG, PNG or WebP)","file",false],["image_url","Existing image URL (optional)","url",false],["description","Description","textarea"],["is_featured","Featured","select",true,["true","false"]],["is_published","Publish on website","select",true,["true","false"]],["sort_order","Display order","number"]],cols:["title","category","is_published","is_featured","created_at"]},
 inventory:{title:"Fabric & supplies",table:"inventory_items",desc:"Monitor fabric, lining, thread, lace, zips, buttons and other tailoring supplies.",fields:[["item_name","Item name","text",true],["category","Category","select",true,["Fabric","Lining","Thread","Lace / border","Buttons / hooks","Zip","Packaging","Other"]],["quantity","Quantity in stock","number",true],["unit","Unit","select",true,["meter","piece","cone","roll","packet","kg","other"]],["reorder_level","Low-stock alert level","number",true],["cost_per_unit","Cost per unit (₹)","number"],["supplier","Supplier","text"]],cols:["item_name","category","quantity","unit","reorder_level","supplier"]},
 payments:{title:"Payments",table:"payments",desc:"Record advances and balance payments received from customers.",fields:[["customer_name","Customer name","text",true],["amount","Amount received (₹)","number",true],["paid_at","Payment date","datetime-local",true],["payment_method","Payment method","select",true,["Cash","Online"]],["notes","Order number / notes","textarea"]],cols:["customer_name","amount","paid_at","payment_method","notes"]},
 expenses:{title:"Expenses",table:"expenses",desc:"Track studio expenses such as fabric purchases, supplies, rent, utilities and delivery.",fields:[["expense_date","Date","date",true],["category","Category","select",true,["Fabric","Supplies","Rent","Electricity","Maintenance","Delivery","Marketing","Other"]],["description","Description","text",true],["amount","Amount (₹)","number",true],["payment_method","Payment method","select",true,["Cash","Online"]]],cols:["expense_date","category","description","amount","payment_method"]},
 settings:{title:"Studio settings",table:"business_settings",desc:"Save studio contact details and working information for future website integration.",fields:[["setting_key","Setting name (key)","text",true],["setting_value","Value (JSON)","textarea",true]],cols:["setting_key","setting_value","updated_at"],hint:"Example: key = contact; value = { \"email\": \"studio@example.com\", \"address\": \"Hyderabad\", \"hours\": \"Mon-Sat 10am-7pm\" }. Do not add messaging-app details unless the studio chooses to offer them."}
 };
 let active="overview", cache={}, editing={};
-function toast(message){const el=$("admin-toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
+function toast(message){
+ const el=$("admin-toast");
+ if(!el)return;
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2600);
+}
 function valFor(key,v){if(v===null||v===undefined)return "—";if(typeof v==="boolean")return v?"Yes":"No";if(typeof v==="object")return JSON.stringify(v);return String(v)}
 function displayTime(v){if(!v)return "—";const raw=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const [y,m,d]=raw.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-IN",{dateStyle:"medium"});}const date=new Date(v);return isNaN(date)?esc(v):date.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
-function fieldHtml(f){const [key,label,type,required,opts]=f;let control="";
- if(type==="select") control='<select name="'+key+'" '+(required?"required":"")+'>'+opts.map(o=>'<option value="'+esc(o)+'">'+esc(o==="true"?"Yes":o==="false"?"No":o)+'</option>').join("")+'</select>';
- else if(type==="textarea") control='<textarea name="'+key+'" '+(required?"required":"")+'></textarea>';
- else if(type==="file") control='<input name="'+key+'" type="file" accept="image/jpeg,image/png,image/webp" '+(required?"required":"")+' />';
- else control='<input name="'+key+'" type="'+type+'" '+(required?"required":"")+' '+(type==="number"?'min="0" step="0.01"':"")+' '+(type==="datetime-local"?"":"")+' />';
- return '<label>'+esc(label)+(required?" *":"")+'</label>'+control;
+function fieldHtml(f){
+ const [key,label,type,required,opts]=f;
+ const id="field-"+key;
+ const common=' id="'+id+'" name="'+key+'" '+(required?"required":"");
+ let control="";
+ if(type==="select"){
+  control='<select'+common+'>'+opts.map(option=>'<option value="'+esc(option)+'">'+esc(option==="true"?"Yes":option==="false"?"No":option)+'</option>').join("")+'</select>';
+ }else if(type==="textarea"){
+  control='<textarea'+common+'></textarea>';
+ }else if(type==="file"){
+  control='<input'+common+' type="file" accept="image/jpeg,image/png,image/webp">';
+ }else{
+  const numeric=type==="number"?' min="0" step="any"':"";
+  control='<input'+common+' type="'+type+'"'+numeric+'>';
+ }
+ return '<label for="'+id+'">'+esc(label)+(required?" *":"")+'</label>'+control;
 }
 function renderModule(key){const m=modules[key], root=$("module-sections");let section=document.getElementById(key+"-section");
  if(!section){section=document.createElement("section");section.id=key+"-section";section.className="admin-section";section.hidden=true;section.innerHTML='<p class="section-intro">'+esc(m.desc)+'</p><div class="module-toolbar"><p id="'+key+'-count">Loading records…</p><input class="module-search" id="'+key+'-search" placeholder="Search records…" aria-label="Search records"></div><div class="module-layout"><div class="module-table-wrap"><table class="module-table"><thead><tr>'+m.cols.map(c=>'<th>'+esc(c.replaceAll("_"," "))+'</th>').join("")+'<th>Actions</th></tr></thead><tbody id="'+key+'-rows"></tbody></table></div><form class="module-form" id="'+key+'-form"><h3>Add new record</h3>'+m.fields.map(fieldHtml).join("")+(m.hint?'<p class="form-hint">'+esc(m.hint)+'</p>':"")+'<button class="button button-dark" type="submit">Save record</button><div id="'+key+'-form-message" aria-live="polite"></div></form></div>';
@@ -54,7 +70,7 @@ function startEdit(key,id){
  const form=$(key+"-form");editing[key]=id;
  for(const f of m.fields){const el=form.elements.namedItem(f[0]);if(!el)continue;let value=row[f[0]];
  if(value===null||value===undefined)value="";
- if(f[0]==="measurements"||f[0]==="setting_value")value=typeof value==="object"?JSON.stringify(value,null,2):value;
+ if(f[0]==="setting_value")value=typeof value==="object"?JSON.stringify(value,null,2):value;
  if(f[2]==="datetime-local"&&value){const d=new Date(value);value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
  if(f[2]==="date"&&value)value=String(value).slice(0,10);
  el.value=String(value);
@@ -64,24 +80,85 @@ function startEdit(key,id){
  message(key,"Editing selected record.","success");
  form.scrollIntoView({behavior:"smooth",block:"start"});
 }
-async function saveRecord(e,key){e.preventDefault();const m=modules[key],form=e.currentTarget,fd=new FormData(form),record={};
- if(key==="gallery"){const photo=fd.get("dress_photo");if(photo&&photo.size){if(!["image/jpeg","image/png","image/webp"].includes(photo.type)){message(key,"Choose a JPG, PNG or WebP image.","error");return}if(photo.size>10*1024*1024){message(key,"Photo must be smaller than 10 MB.","error");return}const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";const path=crypto.randomUUID()+"."+ext;const {error:uploadError}=await db().storage.from("fashion-dresses").upload(path,photo,{contentType:photo.type,upsert:false});if(uploadError){message(key,"Photo upload failed: "+uploadError.message,"error");return}record.image_url=db().storage.from("fashion-dresses").getPublicUrl(path).data.publicUrl;}}
- if(key==="gallery"&&!record.image_url&&!String(fd.get("image_url")||"").trim()){message(key,"Please upload a dress photo or provide an image URL.","error");return}
- for(const f of m.fields){const k=f[0],type=f[2],v=fd.get(k);if(type==="file")continue;if(v===null||v===""){if(editing[key]&&!(key==="gallery"&&k==="image_url"))record[k]=null;continue}
- if(type==="number")record[k]=Number(v);
- else if(type==="select"&&(v==="true"||v==="false"))record[k]=v==="true";
- else if(k==="measurements"||k==="setting_value"){try{record[k]=JSON.parse(v)}catch{message(key,"Enter valid JSON in the "+k+" field.","error");return}}
- else if(type==="datetime-local")record[k]=new Date(v).toISOString();
- else if(!(key==="gallery"&&k==="image_url"&&record.image_url))record[k]=v;
+async function saveRecord(e,key){
+ e.preventDefault();
+ const module=modules[key],form=e.currentTarget,formData=new FormData(form),record={};
+ const submit=form.querySelector('[type="submit"]');
+ const originalLabel=submit.textContent;
+ let uploadedPath=null;
+ submit.disabled=true;
+ submit.textContent="Saving…";
+ try{
+  if(key==="gallery"){
+   const photo=formData.get("dress_photo");
+   if(photo&&photo.size){
+    if(!["image/jpeg","image/png","image/webp"].includes(photo.type)) throw new Error("Choose a JPG, PNG or WebP image.");
+    if(photo.size>10*1024*1024) throw new Error("Photo must be smaller than 10 MB.");
+    const extension=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
+    uploadedPath=crypto.randomUUID()+"."+extension;
+    const {error}=await db().storage.from("fashion-dresses").upload(uploadedPath,photo,{contentType:photo.type,upsert:false});
+    if(error) throw new Error("Photo upload failed: "+error.message);
+    record.image_url=db().storage.from("fashion-dresses").getPublicUrl(uploadedPath).data.publicUrl;
+   }
+   if(!record.image_url&&!String(formData.get("image_url")||"").trim()){
+    throw new Error("Please upload a dress photo or provide an image URL.");
+   }
+  }
+  for(const field of module.fields){
+   const [fieldKey,,type]=field,value=formData.get(fieldKey);
+   if(type==="file") continue;
+   if(value===null||value===""){
+    if(editing[key]&&!(key==="gallery"&&fieldKey==="image_url")) record[fieldKey]=null;
+    continue;
+   }
+   if(type==="number"){
+    const number=Number(value);
+    if(!Number.isFinite(number)||number<0) throw new Error("Enter a valid non-negative number for "+fieldKey.replaceAll("_"," ")+".");
+    record[fieldKey]=number;
+   }else if(type==="select"&&(value==="true"||value==="false")){
+    record[fieldKey]=value==="true";
+   }else if(fieldKey==="setting_value"){
+    try{record[fieldKey]=JSON.parse(value);}
+    catch{throw new Error("Enter valid JSON in the setting value field.");}
+   }else if(type==="datetime-local"){
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime())) throw new Error("Enter a valid date and time.");
+    record[fieldKey]=date.toISOString();
+   }else if(!(key==="gallery"&&fieldKey==="image_url"&&record.image_url)){
+    record[fieldKey]=value.trim();
+   }
+  }
+  if(key==="orders"){
+   if(Number(record.quantity||0)<1) throw new Error("Order quantity must be at least 1.");
+   if(Number(record.advance_amount||0)>Number(record.total_amount||0)) throw new Error("Advance cannot be greater than the total price.");
+  }
+  if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){
+   throw new Error("Amount must be greater than zero.");
+  }
+  const isEditing=Boolean(editing[key]),primaryKey=key==="settings"?"setting_key":"id";
+  const result=isEditing
+   ?await db().from(module.table).update(record).eq(primaryKey,editing[key])
+   :await db().from(module.table).insert(record);
+  if(result.error) throw result.error;
+  editing[key]=null;
+  form.reset();
+  form.querySelector("h3").textContent="Add new record";
+  submit.textContent="Save record";
+  message(key,isEditing?"Updated successfully.":"Saved successfully.","success");
+  toast(isEditing?"Record updated":"Record saved");
+  await loadModule(key);
+ }catch(error){
+  if(uploadedPath){
+   const {error:cleanupError}=await db().storage.from("fashion-dresses").remove([uploadedPath]);
+   if(cleanupError) console.error("Could not clean up an unused gallery upload:",cleanupError);
+  }
+  console.error("Admin record save failed:",error);
+  message(key,error.message||"Could not save this record. Please try again.","error");
+ }finally{
+  submit.disabled=false;
+  if(!editing[key]) submit.textContent="Save record";
+  else submit.textContent=originalLabel;
  }
- if(key==="orders"&&Number(record.quantity||0)<1){message(key,"Order quantity must be at least 1.","error");return}
- if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){message(key,"Amount must be greater than zero.","error");return}
- if(key==="orders"&&Number(record.advance_amount||0)>Number(record.total_amount||0)){message(key,"Advance cannot be greater than the total price.","error");return}
- const wasEditing=!!editing[key],col=key==="settings"?"setting_key":"id";
- const result=wasEditing?await db().from(m.table).update(record).eq(col,editing[key]):await db().from(m.table).insert(record);
- if(result.error){message(key,result.error.message,"error");return}
- editing[key]=null;form.reset();form.querySelector("h3").textContent="Add new record";form.querySelector('[type="submit"]').textContent="Save record";
- message(key,wasEditing?"Updated successfully.":"Saved successfully.","success");toast(wasEditing?"Record updated":"Record saved");await loadModule(key);
 }
 function message(key,text,kind){const el=$(""+key+"-form-message");el.className=kind==="error"?"module-error":"module-success";el.textContent=text}
 async function deleteRecord(key,id){if(!confirm("Delete this record? This cannot be undone."))return;const m=modules[key],col=key==="settings"?"setting_key":"id";const {error}=await db().from(m.table).delete().eq(col,id);if(error){toast("Could not delete: "+error.message);return}toast("Record deleted");loadModule(key)}
