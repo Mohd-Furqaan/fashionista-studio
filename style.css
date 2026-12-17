@@ -72,3 +72,10 @@ body.photo-viewer-open{overflow:hidden}
 .kids-style-card .kids-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;z-index:0}
 .kids-style-card .kids-photo:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(20,15,14,.62),rgba(20,15,14,0) 72%)}
 .kids-style-card .kids-photo span,.kids-style-card .kids-photo strong,.kids-style-card .kids-photo small{position:relative;z-index:2;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.35)}
+
+
+/* Make every public-site photo visibly interactive. */
+#main-content img{cursor:zoom-in}
+#main-content img:focus-visible{outline:2px solid var(--rose-dark);outline-offset:3px}
+.photo-viewer{touch-action:pan-y}
+.photo-viewer-image{touch-action:pan-y pinch-zoom}
