@@ -135,6 +135,7 @@ async function saveRecord(e,key){
   if((key==="payments"||key==="expenses")&&Number(record.amount||0)<=0){
    throw new Error("Amount must be greater than zero.");
   }
+  if(key==="settings"||key==="inventory") record.updated_at=new Date().toISOString();
   const isEditing=Boolean(editing[key]),primaryKey=key==="settings"?"setting_key":"id";
   const result=isEditing
    ?await db().from(module.table).update(record).eq(primaryKey,editing[key])
