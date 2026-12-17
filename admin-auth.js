@@ -94,7 +94,11 @@
       window.dispatchEvent(new Event("fashionista-admin-ready"));
     });
     client.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || (session && !isAdmin(session.user))) {
+      if (event === "SIGNED_OUT") {
+        location.replace("admin.html");
+        return;
+      }
+      if (session && !isAdmin(session.user)) {
         client.auth.signOut().finally(() => location.replace("admin.html"));
       }
     });
