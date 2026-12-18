@@ -98,3 +98,6 @@ body.photo-viewer-open{overflow:hidden}
 .budget-art span,.budget-art small{font-size:9px;letter-spacing:.24em;z-index:1}
 .budget-art strong{font:500 clamp(36px,4vw,52px)/1.12 var(--serif);margin:20px 0;z-index:1}
 @media(max-width:680px){.budget-section{grid-template-columns:1fr;gap:30px}.budget-features{gap:0 12px}.budget-art{min-height:290px}}
+
+/* The homepage currently features one uploaded hero photo; use the full visual width. */
+.hero-dress-pair{grid-template-columns:1fr}
