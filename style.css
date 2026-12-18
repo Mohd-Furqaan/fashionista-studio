@@ -113,3 +113,12 @@ body.photo-viewer-open{overflow:hidden}
 .review-card p{font:italic 19px/1.55 var(--serif);color:var(--ink);margin:18px 0;flex:1}
 .review-card small{font-size:9px;letter-spacing:.04em;color:var(--muted)}
 @media(max-width:760px){.reviews-grid{grid-template-columns:1fr}.review-card{min-height:0}.reviews-disclaimer{margin-top:8px}}
+
+
+/* Hero image containment: prevent the portrait from spilling into the next section. */
+.hero{overflow:hidden}
+.hero-visual{height:340px!important;min-height:0!important;max-height:340px!important;align-self:center}
+.hero-dress-pair{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden}
+.hero-dress-pair img{display:block;width:100%!important;height:100%!important;max-height:100%!important;min-height:0;object-fit:contain}
+@media(max-width:900px){.hero-visual{height:310px!important;max-height:310px!important}}
+@media(max-width:680px){.hero-visual{height:280px!important;max-height:280px!important;width:78%;max-width:300px}}
