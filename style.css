@@ -122,3 +122,18 @@ body.photo-viewer-open{overflow:hidden}
 .hero-dress-pair img{display:block;width:100%!important;height:100%!important;max-height:100%!important;min-height:0;object-fit:contain}
 @media(max-width:900px){.hero-visual{height:310px!important;max-height:310px!important}}
 @media(max-width:680px){.hero-visual{height:280px!important;max-height:280px!important;width:78%;max-width:300px}}
+
+/* Studio benefits */
+.why-section{background:var(--cream);text-align:center}
+.why-heading{max-width:650px;margin:0 auto 38px}
+.why-heading h2{font:500 clamp(36px,4.2vw,54px)/1.12 var(--serif);letter-spacing:-.035em;margin:0 0 16px}
+.why-heading h2 em{color:var(--rose-dark);font-weight:500}
+.why-heading>p:last-child{max-width:470px;margin:0 auto;color:var(--muted);font-size:13px}
+.why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:left}
+.why-card{padding:25px 20px;background:var(--paper);border:1px solid var(--line);min-height:205px}
+.why-card>span{font:italic 18px var(--serif);color:var(--rose-dark)}
+.why-card h3{font:500 20px/1.25 var(--serif);margin:18px 0 10px}
+.why-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.why-cta{margin-top:30px}
+@media(max-width:900px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.why-grid{grid-template-columns:1fr}.why-card{min-height:0;padding:22px}.why-heading{margin-bottom:28px}}
