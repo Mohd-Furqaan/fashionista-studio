@@ -105,14 +105,16 @@ if (enquiryForm) {
 
 
 
- // Load owner-published designs into the exact collection selected in the admin panel.
+ // Load owner-published designs into one collection only. Also support older records
+// that were saved before the three website collection names were introduced.
 if (enquiryClient) {
   const collectionGrids = Array.from(document.querySelectorAll("#style-catalog > .style-grid"));
-  const collectionFor = (category) => {
+  const collectionFor = (category, title) => {
     const value = String(category || "").toLowerCase();
-    if (value.includes("kidswear") || value.includes("little outfits")) return collectionGrids[2];
-    if (value.includes("latest mannequin") || value.includes("latest collection")) return collectionGrids[1];
-    if (value.includes("designer frocks") || value.includes("explore our designs")) return collectionGrids[0];
+    const name = String(title || "").toLowerCase();
+    if (value.includes("kidswear") || value.includes("little outfits") || /\b(kids?|girls? kids|children)\b/.test(name)) return collectionGrids[2];
+    if (value.includes("latest mannequin") || value.includes("latest collection") || value.includes("designer suits") || value.includes("party wear")) return collectionGrids[1];
+    if (value.includes("designer frocks") || value.includes("explore our designs") || value.includes("frocks & gowns")) return collectionGrids[0];
     return null;
   };
 
@@ -123,23 +125,32 @@ if (enquiryClient) {
     .order("created_at", { ascending: false })
     .then(({ data, error }) => {
       if (error) { console.error("Could not load studio designs:", error); return; }
+      document.querySelectorAll("#style-catalog .owner-gallery-card").forEach((card) => card.remove());
+      const seenTitles = new Set();
       (data || []).forEach((item) => {
         if (!item.image_url) return;
-        const target = collectionFor(item.category);
+        const title = String(item.title || "Studio design").trim();
+        const titleKey = title.toLowerCase().replace(/\s+/g, " ");
+        if (seenTitles.has(titleKey)) {
+          console.warn("Skipping duplicate published dress title:", item.id, title);
+          return;
+        }
+        const target = collectionFor(item.category, title);
         if (!target) {
           console.warn("Published design has no recognised website collection:", item.id, item.category);
           return;
         }
+        seenTitles.add(titleKey);
         const card = document.createElement("article");
         card.className = "style-card owner-gallery-card";
         const img = document.createElement("img");
         img.src = item.image_url;
-        img.alt = item.title || "Fashionista Studio design";
+        img.alt = title;
         img.loading = "lazy";
         img.decoding = "async";
         const details = document.createElement("div");
         const heading = document.createElement("h3");
-        heading.textContent = item.title || "Studio design";
+        heading.textContent = title;
         details.appendChild(heading);
         if (item.description) {
           const description = document.createElement("p");
