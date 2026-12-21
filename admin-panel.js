@@ -50,7 +50,17 @@ function renderModule(key){const m=modules[key], root=$("module-sections");let s
  root.appendChild(section);
  section.querySelector("form").addEventListener("submit",e=>saveRecord(e,key));
  section.querySelector("#"+key+"-search").addEventListener("input",()=>paintRows(key));
- if(key==="gallery") section.querySelector("#gallery-collection-filter").addEventListener("change",()=>paintRows(key));
+ if(key==="gallery") {
+   const collectionFilter=section.querySelector("#gallery-collection-filter");
+   collectionFilter.style.display="block";
+   collectionFilter.style.width="100%";
+   collectionFilter.style.maxWidth="none";
+   collectionFilter.style.minHeight="42px";
+   collectionFilter.style.margin="0 0 12px";
+   collectionFilter.style.border="2px solid #a77a70";
+   collectionFilter.style.fontWeight="600";
+   collectionFilter.addEventListener("change",()=>paintRows(key));
+ }
  }
  loadModule(key);
 }
