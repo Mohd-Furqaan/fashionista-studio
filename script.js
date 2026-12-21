@@ -105,26 +105,55 @@ if (enquiryForm) {
 
 
 
- // Append designs published by the owner in the admin dashboard.
+ // Load owner-published designs into the exact collection selected in the admin panel.
 if (enquiryClient) {
-  const publicGallery = document.querySelector(".gallery");
-  if (publicGallery) {
-    enquiryClient.from("gallery_items").select("id,title,image_url")
-      .eq("is_published", true).order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) { console.error("Could not load studio designs:", error); return; }
-        (data || []).forEach((item) => {
-          if (!item.image_url) return;
-          const img = document.createElement("img");
-          img.className = "owner-gallery-photo";
-          img.src = item.image_url;
-          img.alt = item.title || "Fashionista Studio original design";
-          img.loading = "lazy"; img.decoding = "async";
-          publicGallery.appendChild(img);
-        });
+  const collectionGrids = Array.from(document.querySelectorAll("#style-catalog > .style-grid"));
+  const collectionFor = (category) => {
+    const value = String(category || "").toLowerCase();
+    if (value.includes("kidswear") || value.includes("little outfits")) return collectionGrids[2];
+    if (value.includes("latest mannequin") || value.includes("latest collection")) return collectionGrids[1];
+    if (value.includes("designer frocks") || value.includes("explore our designs")) return collectionGrids[0];
+    return null;
+  };
+
+  enquiryClient.from("gallery_items")
+    .select("id,title,image_url,category,description")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false })
+    .then(({ data, error }) => {
+      if (error) { console.error("Could not load studio designs:", error); return; }
+      (data || []).forEach((item) => {
+        if (!item.image_url) return;
+        const target = collectionFor(item.category);
+        if (!target) {
+          console.warn("Published design has no recognised website collection:", item.id, item.category);
+          return;
+        }
+        const card = document.createElement("article");
+        card.className = "style-card owner-gallery-card";
+        const img = document.createElement("img");
+        img.src = item.image_url;
+        img.alt = item.title || "Fashionista Studio design";
+        img.loading = "lazy";
+        img.decoding = "async";
+        const details = document.createElement("div");
+        const heading = document.createElement("h3");
+        heading.textContent = item.title || "Studio design";
+        details.appendChild(heading);
+        if (item.description) {
+          const description = document.createElement("p");
+          description.textContent = item.description;
+          details.appendChild(description);
+        }
+        const enquiryLink = document.createElement("a");
+        enquiryLink.href = "#contact";
+        enquiryLink.textContent = "Enquire about this style ↗";
+        details.appendChild(enquiryLink);
+        card.append(img, details);
+        target.appendChild(card);
       });
-  }
+    });
 }
 
 
