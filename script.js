@@ -116,7 +116,7 @@ if (enquiryClient) {
     if (value.includes("little outfits") || value.includes("kidswear") || /\b(kids?|children)\b/.test(name)) return collectionGrids[2];
     if (value.includes("latest mannequin") || value.includes("our latest collection")) return collectionGrids[1];
     if (value.includes("explore our designs") || value.includes("designer frocks") || value.includes("frocks gowns")) return collectionGrids[0];
-    return null;
+    return collectionGrids[0]; // Legacy published designs default to Designer Frocks & Gowns.
   };
 
   enquiryClient.from("gallery_items")
