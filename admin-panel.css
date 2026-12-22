@@ -2,3 +2,6 @@
 
 /* Small previews for original dress photos in the admin gallery */
 .gallery-admin-photo img{width:58px;height:72px;object-fit:cover;border-radius:5px;display:block}.gallery-admin-photo{min-width:72px}.gallery-admin-photo span{font-size:12px;color:#8a817b}
+
+/* Separate admin sections for each dress collection */
+.gallery-collection-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.gallery-collection-tabs .gallery-tab{border:1px solid #b88c81;background:#fff;color:#44352f;padding:10px 14px;border-radius:4px;cursor:pointer;font:inherit;font-size:13px}.gallery-collection-tabs .gallery-tab.active{background:#6f4942;color:#fff;border-color:#6f4942}
