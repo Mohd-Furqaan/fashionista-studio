@@ -46,20 +46,15 @@ function fieldHtml(f){
  return '<label for="'+id+'">'+esc(label)+(required?" *":"")+'</label>'+control;
 }
 function renderModule(key){const m=modules[key], root=$("module-sections");let section=document.getElementById(key+"-section");
- if(!section){section=document.createElement("section");section.id=key+"-section";section.className="admin-section";section.hidden=true;section.innerHTML='<p class="section-intro">'+esc(m.desc)+'</p><div class="module-toolbar"><p id="'+key+'-count">Loading records…</p>'+(key==="gallery"?'<select class="module-search" id="gallery-collection-filter" aria-label="Filter by website collection"><option value="">All collections</option><option value="EXPLORE OUR DESIGNS">Designer Frocks & Gowns</option><option value="OUR LATEST MANNEQUIN DESIGNS">Latest Mannequin Designs</option><option value="LITTLE OUTFITS, BIG SMILES">Girls’ Kidswear</option></select>':"")+'<input class="module-search" id="'+key+'-search" placeholder="Search records…" aria-label="Search records"></div><div class="module-layout"><div class="module-table-wrap"><table class="module-table"><thead><tr>'+(key==="gallery"?'<th>Photo</th>':"")+m.cols.map(c=>'<th>'+esc(c.replaceAll("_"," "))+'</th>').join("")+'<th>Actions</th></tr></thead><tbody id="'+key+'-rows"></tbody></table></div><form class="module-form" id="'+key+'-form"><h3>Add new record</h3>'+m.fields.map(fieldHtml).join("")+(m.hint?'<p class="form-hint">'+esc(m.hint)+'</p>':"")+'<button class="button button-dark" type="submit">Save record</button><div id="'+key+'-form-message" aria-live="polite"></div></form></div>';
+ if(!section){section=document.createElement("section");section.id=key+"-section";section.className="admin-section";section.hidden=true;section.innerHTML='<p class="section-intro">'+esc(m.desc)+'</p><div class="module-toolbar"><p id="'+key+'-count">Loading records…</p>'+(key==="gallery"?'<div class="gallery-collection-tabs" id="gallery-collection-tabs"><button type="button" class="gallery-tab active" data-collection="">All dresses</button><button type="button" class="gallery-tab" data-collection="EXPLORE OUR DESIGNS">Designer Frocks & Gowns</button><button type="button" class="gallery-tab" data-collection="OUR LATEST MANNEQUIN DESIGNS">Latest Mannequin Designs</button><button type="button" class="gallery-tab" data-collection="LITTLE OUTFITS, BIG SMILES">Girls’ Kidswear</button></div>':"")+'<input class="module-search" id="'+key+'-search" placeholder="Search records…" aria-label="Search records"></div><div class="module-layout"><div class="module-table-wrap"><table class="module-table"><thead><tr>'+(key==="gallery"?'<th>Photo</th>':"")+m.cols.map(c=>'<th>'+esc(c.replaceAll("_"," "))+'</th>').join("")+'<th>Actions</th></tr></thead><tbody id="'+key+'-rows"></tbody></table></div><form class="module-form" id="'+key+'-form"><h3>Add new record</h3>'+m.fields.map(fieldHtml).join("")+(m.hint?'<p class="form-hint">'+esc(m.hint)+'</p>':"")+'<button class="button button-dark" type="submit">Save record</button><div id="'+key+'-form-message" aria-live="polite"></div></form></div>';
  root.appendChild(section);
  section.querySelector("form").addEventListener("submit",e=>saveRecord(e,key));
  section.querySelector("#"+key+"-search").addEventListener("input",()=>paintRows(key));
  if(key==="gallery") {
-   const collectionFilter=section.querySelector("#gallery-collection-filter");
-   collectionFilter.style.display="block";
-   collectionFilter.style.width="100%";
-   collectionFilter.style.maxWidth="none";
-   collectionFilter.style.minHeight="42px";
-   collectionFilter.style.margin="0 0 12px";
-   collectionFilter.style.border="2px solid #a77a70";
-   collectionFilter.style.fontWeight="600";
-   collectionFilter.addEventListener("change",()=>paintRows(key));
+   section.querySelectorAll(".gallery-tab").forEach(tab=>tab.addEventListener("click",()=>{
+     section.querySelectorAll(".gallery-tab").forEach(item=>item.classList.toggle("active",item===tab));
+     paintRows(key);
+   }));
  }
  }
  loadModule(key);
@@ -69,7 +64,7 @@ async function loadModule(key){const m=modules[key];const sortColumn = (key==="s
  if(error){$(""+key+"-count").textContent="Could not load records: "+error.message;return}
  cache[key]=data||[];paintRows(key);
 }
-function paintRows(key){const m=modules[key],rows=cache[key]||[],q=($(""+key+"-search").value||"").toLowerCase();const collectionFilter=key==="gallery"?($("gallery-collection-filter").value||"").toLowerCase():"";const filtered=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&(!collectionFilter||String(r.category||"").toLowerCase().includes(collectionFilter)));
+function paintRows(key){const m=modules[key],rows=cache[key]||[],q=($(""+key+"-search").value||"").toLowerCase();const activeTab=key==="gallery"?document.querySelector("#gallery-collection-tabs .gallery-tab.active"):null;const collectionFilter=activeTab?(activeTab.dataset.collection||"").toLowerCase():"";const filtered=rows.filter(r=>{const title=String(r.title||"").toLowerCase(),category=String(r.category||"").toLowerCase();const isKids=category.includes("little outfits")||category.includes("kids")||title.includes("kids")||title.includes("children");const isLatest=category.includes("our latest mannequin designs");const isDesigner=category.includes("explore our designs")||(!isKids&&!isLatest);const inCollection=!collectionFilter||(collectionFilter.includes("little outfits")?isKids:collectionFilter.includes("our latest mannequin")?isLatest:isDesigner);return JSON.stringify(r).toLowerCase().includes(q)&&inCollection;});
  $(""+key+"-count").textContent=filtered.length+" record(s) shown"+(collectionFilter?" in selected collection":"")+" · latest 100";
  $(""+key+"-rows").innerHTML=filtered.length?filtered.map(r=>'<tr>'+(key==="gallery"?'<td class="gallery-admin-photo">'+(r.image_url?'<img src="'+esc(r.image_url)+'" alt="'+esc(r.title||"Dress photo")+'" loading="lazy">':'<span>No photo</span>')+'</td>':"")+m.cols.map(c=>'<td>'+esc(c==="created_at"||c.endsWith("_at")||c.endsWith("_date")||c==="due_date"||c==="trial_date"?displayTime(r[c]):valFor(c,r[c]))+'</td>').join("")+'<td class="actions"><button class="action-btn" data-edit="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Edit</button><button class="action-btn" data-delete="'+esc(r.id||r.setting_key)+'" data-module="'+key+'">Delete</button></td></tr>').join(""):'<tr><td colspan="'+(m.cols.length+(key==="gallery"?2:1))+'" class="module-empty">No records yet. Use the form to add the first one.</td></tr>';
  $(""+key+"-rows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.module,b.dataset.delete)));
