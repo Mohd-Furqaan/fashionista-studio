@@ -48,6 +48,7 @@ function fieldHtml(f){
 function renderModule(key){const m=modules[key], root=$("module-sections");let section=document.getElementById(key+"-section");
  if(!section){section=document.createElement("section");section.id=key+"-section";section.className="admin-section";section.hidden=true;section.innerHTML='<p class="section-intro">'+esc(m.desc)+'</p><div class="module-toolbar"><p id="'+key+'-count">Loading records…</p>'+(key==="gallery"?'<div class="gallery-collection-tabs" id="gallery-collection-tabs"><button type="button" class="gallery-tab active" data-collection="">All dresses</button><button type="button" class="gallery-tab" data-collection="OUR ORIGINAL CREATIONS">Original Creations</button><button type="button" class="gallery-tab" data-collection="EXPLORE OUR DESIGNS">Designer Frocks & Gowns</button><button type="button" class="gallery-tab" data-collection="OUR LATEST MANNEQUIN DESIGNS">Latest Mannequin Designs</button><button type="button" class="gallery-tab" data-collection="LITTLE OUTFITS, BIG SMILES">Girls’ Kidswear</button></div>':"")+'<input class="module-search" id="'+key+'-search" placeholder="Search records…" aria-label="Search records"></div><div class="module-layout"><div class="module-table-wrap"><table class="module-table"><thead><tr>'+(key==="gallery"?'<th>Photo</th>':"")+m.cols.map(c=>'<th>'+esc(c.replaceAll("_"," "))+'</th>').join("")+'<th>Actions</th></tr></thead><tbody id="'+key+'-rows"></tbody></table></div><form class="module-form" id="'+key+'-form"><h3>Add new record</h3>'+m.fields.map(fieldHtml).join("")+(m.hint?'<p class="form-hint">'+esc(m.hint)+'</p>':"")+'<button class="button button-dark" type="submit">Save record</button><div id="'+key+'-form-message" aria-live="polite"></div></form></div>';
  root.appendChild(section);
+ if(key==="gallery") section.querySelector("#field-category").value="OUR ORIGINAL CREATIONS — Made with love. Worn with confidence.";
  section.querySelector("form").addEventListener("submit",e=>saveRecord(e,key));
  section.querySelector("#"+key+"-search").addEventListener("input",()=>paintRows(key));
  if(key==="gallery") {
@@ -159,6 +160,7 @@ async function saveRecord(e,key){
   if(result.error) throw result.error;
   editing[key]=null;
   form.reset();
+  if(key==="gallery") form.elements.namedItem("category").value="OUR ORIGINAL CREATIONS — Made with love. Worn with confidence.";
   form.querySelectorAll('option[data-legacy="true"]').forEach(option=>option.remove());
   form.querySelector("h3").textContent="Add new record";
   submit.textContent="Save record";
