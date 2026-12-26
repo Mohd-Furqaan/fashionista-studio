@@ -105,18 +105,18 @@ if (enquiryForm) {
 
 
 
- // Load owner-published designs into one collection only. Also support older records
-// that were saved before the three website collection names were introduced.
+// Load published designs into their selected website collection.
 if (enquiryClient) {
   const collectionGrids = Array.from(document.querySelectorAll("#style-catalog > .style-grid"));
+  const originalGallery = document.querySelector(".gallery-section .gallery");
   const collectionFor = (category, title) => {
     const value = String(category || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const name = String(title || "").toLowerCase();
-    // Match the three admin dropdown choices explicitly.
+    if (value.includes("our original creations") || value.includes("made with love")) return originalGallery;
     if (value.includes("little outfits") || value.includes("kidswear") || /\b(kids?|children)\b/.test(name)) return collectionGrids[2];
     if (value.includes("latest mannequin") || value.includes("our latest collection")) return collectionGrids[1];
     if (value.includes("explore our designs") || value.includes("designer frocks") || value.includes("frocks gowns")) return collectionGrids[0];
-    return collectionGrids[0]; // Legacy published designs default to Designer Frocks & Gowns.
+    return collectionGrids[0];
   };
 
   enquiryClient.from("gallery_items")
@@ -126,23 +126,29 @@ if (enquiryClient) {
     .order("created_at", { ascending: false })
     .then(({ data, error }) => {
       if (error) { console.error("Could not load studio designs:", error); return; }
-      document.querySelectorAll("#style-catalog .owner-gallery-card").forEach((card) => card.remove());
-      const seenTitles = collectionGrids.map(() => new Set());
+      document.querySelectorAll("#style-catalog .owner-gallery-card, .gallery-section .owner-gallery-original").forEach((card) => card.remove());
+      const seenTitles = [new Set(), new Set(), new Set(), new Set()];
       (data || []).forEach((item) => {
         if (!item.image_url) return;
         const title = String(item.title || "Studio design").trim();
         const target = collectionFor(item.category, title);
-        if (!target) {
-          console.warn("Published design has no recognised website collection:", item.id, item.category);
-          return;
-        }
-        const collectionIndex = collectionGrids.indexOf(target);
+        if (!target) return;
+        const collectionIndex = target === originalGallery ? 3 : collectionGrids.indexOf(target);
         const titleKey = title.toLowerCase().replace(/\s+/g, " ");
-        if (seenTitles[collectionIndex].has(titleKey)) {
-          console.warn("Skipping duplicate title in the same collection:", item.id, title);
+        if (seenTitles[collectionIndex].has(titleKey)) return;
+        seenTitles[collectionIndex].add(titleKey);
+
+        if (target === originalGallery) {
+          const img = document.createElement("img");
+          img.className = "owner-gallery-original";
+          img.src = item.image_url;
+          img.alt = title;
+          img.loading = "lazy";
+          img.decoding = "async";
+          target.appendChild(img);
           return;
         }
-        seenTitles[collectionIndex].add(titleKey);
+
         const card = document.createElement("article");
         card.className = "style-card owner-gallery-card";
         const img = document.createElement("img");
