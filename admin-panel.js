@@ -181,7 +181,35 @@ async function saveRecord(e,key){
  }
 }
 function message(key,text,kind){const el=$(""+key+"-form-message");el.className=kind==="error"?"module-error":"module-success";el.textContent=text}
-async function deleteRecord(key,id){if(!confirm("Delete this record? This cannot be undone."))return;const m=modules[key],col=key==="settings"?"setting_key":"id";const {error}=await db().from(m.table).delete().eq(col,id);if(error){toast("Could not delete: "+error.message);return}toast("Record deleted");loadModule(key)}
+async function deleteRecord(key,id){
+ if(!confirm("Delete this record? This cannot be undone."))return;
+ const m=modules[key],col=key==="settings"?"setting_key":"id";
+ const row=(cache[key]||[]).find(item=>String(key==="settings"?item.setting_key:item.id)===String(id));
+ const imageUrl=key==="gallery"&&row?row.image_url:null;
+ const {error}=await db().from(m.table).delete().eq(col,id);
+ if(error){toast("Could not delete: "+error.message);return}
+ let cleanupWarning=false;
+ if(imageUrl){
+  try{
+   const parsed=new URL(imageUrl);
+   const marker="/storage/v1/object/public/fashion-dresses/";
+   if(parsed.origin==="https://mpqmyhayxqgbnrasocoy.supabase.co"&&parsed.pathname.includes(marker)){
+    const objectPath=decodeURIComponent(parsed.pathname.split(marker)[1]||"");
+    const {count,error:countError}=await db().from("gallery_items").select("id",{count:"exact",head:true}).eq("image_url",imageUrl);
+    if(countError) throw countError;
+    if(count===0&&objectPath){
+     const {error:storageError}=await db().storage.from("fashion-dresses").remove([objectPath]);
+     if(storageError) throw storageError;
+    }
+   }
+  }catch(cleanupError){
+   cleanupWarning=true;
+   console.error("Gallery photo cleanup needs attention:",cleanupError);
+  }
+ }
+ toast(cleanupWarning?"Record deleted; photo storage cleanup needs attention.":"Record deleted");
+ await loadModule(key);
+}
 async function loadOverview(){const queries=await Promise.all([
  db().from("orders").select("id,order_number,customer_name,garment_name,order_status,due_date,total_amount,advance_amount").order("created_at",{ascending:false}).limit(6),
  db().from("customers").select("id",{count:"exact",head:true}),
